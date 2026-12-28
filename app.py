@@ -9,6 +9,7 @@ from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
 from urllib.parse import urlparse
 from flask import Flask
+import requests
 
 
 
@@ -253,18 +254,11 @@ def valid_csrf_token() -> bool:
 
 
 def smtp_settings() -> tuple[str, int, str, str, str]:
-    smtp_host = (os.getenv("SMTP_HOST") or "").strip()
-    smtp_username = (os.getenv("SMTP_USERNAME") or os.getenv("SMTP_USER") or "").strip()
-    smtp_password = (os.getenv("SMTP_PASSWORD") or "").strip()
-    smtp_sender = (os.getenv("SMTP_SENDER") or os.getenv("SMTP_FROM") or smtp_username).strip()
-    try:
-        smtp_port = int((os.getenv("SMTP_PORT") or "587").strip())
-    except ValueError as error:
-        raise RuntimeError("SMTP_PORT precisa ser um número válido.") from error
-
-    if not all((smtp_host, smtp_username, smtp_password, smtp_sender)) or not 1 <= smtp_port <= 65535:
-        raise RuntimeError("Configure SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD e SMTP_SENDER.")
-    return smtp_host, smtp_port, smtp_username, smtp_password, smtp_sender
+    api_key = (os.getenv("BREVO_API_KEY") or "").strip()
+    sender = (os.getenv("EMAIL_SENDER") or "").strip()
+    if not api_key or not sender:
+        raise RuntimeError("Configure BREVO_API_KEY e EMAIL_SENDER.")
+    return "api.brevo.com", 443, "brevo", api_key, sender
 
 
 def password_reset_settings() -> tuple[str, str, int, str, str, str]:
@@ -277,18 +271,22 @@ def password_reset_settings() -> tuple[str, str, int, str, str, str]:
 
 
 def send_email_message(message: EmailMessage, settings: tuple[str, int, str, str, str]) -> None:
-    smtp_host, smtp_port, smtp_username, smtp_password, _ = settings
-    context = ssl.create_default_context()
-    if smtp_port == 465:
-        with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15, context=context) as server:
-            server.login(smtp_username, smtp_password)
-            server.send_message(message)
-        return
+    api_key = settings[3]
+    resposta = requests.post(
+        "https://api.brevo.com/v3/smtp/email",
+        headers={"api-key": api_key},
+        json={
+            "sender": {"name": "Start.dev", "email": str(message["From"])},
+            "to": [{"email": str(message["To"])}],
+            "subject": str(message["Subject"]),
+            "textContent": message.get_content(),
+        },
+        timeout=15,
+    )
+    if not resposta.ok:
+        app.logger.error("Brevo recusou o envio: %s", resposta.text)
+    resposta.raise_for_status()
 
-    with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
-        server.starttls(context=context)
-        server.login(smtp_username, smtp_password)
-        server.send_message(message)
 
 
 def send_password_reset_email(
