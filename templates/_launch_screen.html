@@ -1,0 +1,13 @@
+<div class="app-launch-screen" id="app-launch-screen" role="status" aria-live="polite">
+  <span class="launch-orbit launch-orbit-one" aria-hidden="true">✦</span>
+  <span class="launch-orbit launch-orbit-two" aria-hidden="true">✧</span>
+  <div class="launch-screen-content">
+    <div class="launch-screen-logo" aria-hidden="true">
+      <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="" />
+    </div>
+    <h1 class="launch-screen-brand">Start<span>.</span>dev</h1>
+    <p class="launch-screen-message">Preparando sua jornada de programação...</p>
+    <div class="launch-screen-progress" aria-hidden="true"><span></span></div>
+    <button class="launch-screen-retry" type="button" data-launch-retry hidden>Tentar novamente</button>
+  </div>
+</div>

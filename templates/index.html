@@ -1,0 +1,859 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f4fb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Start.dev" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description"
+    content="Aprenda programação, desenvolvimento web, bancos de dados e inteligência artificial no seu ritmo." />
+  <meta name="csrf-token" content="{{ csrf_token }}" />
+  <title>Start.dev — um pouquinho todo dia</title>
+  <link rel="manifest" href="{{ url_for('manifest') }}" />
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='launch-screen.css') }}">
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=25">
+  <link rel="stylesheet" href="{{ url_for('static', filename='study-tools.css') }}?v=2">
+  <script src="{{ url_for('static', filename='app.js') }}?v=27" type="module"></script>
+  <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+
+
+</head>
+
+<body data-user-id="{{ usuario_id }}">
+  {% include "_launch_screen.html" %}
+  <script src="{{ url_for('static', filename='launch-screen.js') }}"></script>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#" data-page="inicio" aria-label="Start.dev, início">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev" />
+        </span>
+        <span class="brand-name">Start<span>.</span>dev</span>
+
+      </a>
+
+      <p class="side-label">MENU</p>
+      <nav class="side-nav">
+        <button class="nav-link active" data-page="inicio">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" />
+          </svg>
+          <span>Início</span>
+        </button>
+        <button class="nav-link" data-page="trilhas">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" />
+          </svg>
+          <span>Minhas trilhas</span>
+        </button>
+        <button class="nav-link" data-page="editor">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m8 8-4 4 4 4m8-8 4 4-4 4m-5 3 2-14" />
+          </svg>
+          <span>Editor de código</span>
+        </button>
+        <button class="nav-link" data-page="guia">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 0-3 3V4Zm0 15a3 3 0 0 1 3-3h11" />
+          </svg>
+          <span>Guia e notas</span>
+        </button>
+        <button class="nav-link gamification-nav-link" data-page="gamification">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M8 4h8v4a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v3m-4 3h8m-7-3h6v3H9v-3Z" />
+          </svg>
+          <span>Gamification</span>
+        </button>
+        <button class="nav-link" data-page="perfil">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span>Meu perfil</span>
+        </button>
+        <a class="nav-link" href="{{ url_for('comunidade') }}">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="7" cy="7" r="3" />
+            <circle cx="17" cy="7" r="3" />
+            <circle cx="12" cy="17" r="3" />
+            <path d="m9.5 9 1.4 5m3.6-5-1.4 5M10 7h4" />
+          </svg>
+          <span>Comunidade</span>
+        </a>
+      </nav>
+
+
+
+      <div class="sidebar-bottom">
+        <div class="daily-card">
+          <div class="daily-card-top">
+            <span class="daily-icon">✦</span>
+            <span>SEU COMBINADO</span>
+          </div>
+          <p>Um pouquinho<br />todo dia.</p>
+          <div class="daily-meter"><span></span></div>
+          <span class="daily-caption">10 min já fazem diferença</span>
+        </div>
+        <div class="side-user">
+          <div class="avatar sync-avatar" data-initial="{{ inicial | default('A') }}">{{ inicial | default('A') }}</div>
+          <div><strong>{{ primeiro_nome | default('Alex') }}</strong><span>Aprendiz curioso</span></div>
+          <a class="more-button" href="{{ url_for('logout') }}" aria-label="Sair da conta" title="Sair da conta"
+            style="text-decoration: none;">⎋</a>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev" />
+          </span>
+          <span class="brand-name">Start<span>.</span>dev</span>
+
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="notif-wrap">
+          <button class="notif-toggle" id="notif-toggle" type="button" aria-label="Notificações" aria-expanded="false"
+            aria-controls="notif-panel" title="Notificações">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5m6 0a3 3 0 1 1-6 0" />
+            </svg>
+            <span class="notif-badge" id="notif-badge" hidden>0</span>
+          </button>
+          <div class="notif-panel" id="notif-panel" role="region" aria-label="Central de notificações" hidden>
+            <div class="notif-panel-header">
+              <strong>Notificações</strong>
+              <button type="button" class="notif-mark-read" id="notif-mark-read">Marcar como lidas</button>
+            </div>
+            <div class="notif-list" id="notif-list"></div>
+          </div>
+        </div>
+        <button class="theme-toggle" id="toggle-tema" type="button" aria-label="Ativar tema escuro"
+          title="Ativar tema escuro">
+          <span aria-hidden="true">☾</span>
+        </button>
+        <div class="streak-pill" title="Dias seguidos estudando">
+          <span class="flame">♨</span><strong id="streak-count">1</strong><span class="streak-label">dia de
+            sequência</span>
+        </div>
+        <button class="top-avatar sync-avatar" data-page="perfil" data-initial="{{ inicial | default('A') }}"
+          aria-label="Abrir perfil">{{ inicial | default('A') }}</button>
+      </header>
+
+      <section class="page-section active" id="page-inicio">
+        <div class="welcome-hero-card">
+          <div class="welcome-row">
+            <div class="welcome-identity">
+              <div class="welcome-user-strip">
+                <button class="header-avatar-btn sync-avatar" id="header-avatar" type="button"
+                  data-initial="{{ inicial | default('A') }}" title="Alterar foto ou avatar"
+                  aria-label="Alterar foto ou avatar">{{ inicial | default('A') }}</button>
+                <div class="welcome-meta-copy">
+                  <p class="eyebrow"><span class="sun-icon">☀</span> TERÇA-FEIRA, 1 DE DEZEMBRO</p>
+                  <div class="welcome-badges">
+                    <span class="welcome-level-pill">{{ nivel_programacao | default('Aprendiz') }}</span>
+                  </div>
+                </div>
+              </div>
+              <h1 id="greeting-headline" data-first-name="{{ primeiro_nome | default('Alex') }}">Oi, {{
+                primeiro_nome
+                | default('Alex') }}! <span class="wave">✳</span><br />Bora aprender algo novo?</h1>
+              <p class="welcome-subtitle">Dez minutinhos hoje. Um passo gigante amanhã.</p>
+            </div>
+            <div class="hero-mascot" id="home-mascot"></div>
+          </div>
+          <div class="overall-progress-bar-wrap">
+            <div class="overall-progress-meta">
+              <span>Progresso geral na plataforma</span>
+              <span><strong id="overall-progress-count">0 de 0 lições</strong> · <span
+                  id="overall-progress-pct">0%</span></span>
+            </div>
+            <div class="overall-progress-track">
+              <span id="overall-progress-fill"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="primary-column">
+            <section class="continue-card">
+              <div class="continue-copy">
+                <div class="continue-label"><span class="pulse-dot"></span> SUA PRÓXIMA AVENTURA</div>
+                <p class="continue-kicker">PYTHON · LIÇÃO 02</p>
+                <h2>Variáveis: dê nome às coisas</h2>
+                <p class="continue-description">Guarde informações e use quando precisar. Parece mágica, mas é código.
+                </p>
+                <p class="continue-last-lesson" id="continue-last-lesson">Última aula acessada: Nenhuma iniciada ainda
+                </p>
+                <div class="continue-progress-box">
+                  <div class="continue-progress-meta">
+                    <span id="continue-track-status">Trilha · 0% concluído</span>
+                    <strong id="continue-percent">0%</strong>
+                  </div>
+                  <div class="continue-progress-track">
+                    <span id="continue-progress-fill"></span>
+                  </div>
+                </div>
+                <div class="continue-bottom">
+                  <span class="duration"><svg viewBox="0 0 20 20" aria-hidden="true">
+                      <circle cx="10" cy="10" r="7.5" />
+                      <path d="M10 5.8V10l2.8 1.8" />
+                    </svg> 5 min</span>
+                  <button class="button button-dark" data-lesson="python-2">Continuar aprendendo <span>↗</span></button>
+                </div>
+              </div>
+              <div class="continue-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-sun">✳</div>
+                <div class="code-chip"><span>nome</span> <b>=</b> <em>"você"</em></div>
+                <span class="art-star star-one">✦</span>
+                <span class="art-star star-two">✳</span>
+                <span class="art-dot"></span>
+              </div>
+            </section>
+
+            <section class="section-block tracks-section" id="tracks">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">DO PRIMEIRO CÓDIGO AO SEU PRÓXIMO PROJETO</p>
+                  <h2>Trilhas para explorar</h2>
+                </div>
+                <button class="text-button" data-page="trilhas">Ver catálogo <span>→</span></button>
+              </div>
+              <div class="catalog-grid" id="track-grid"></div>
+            </section>
+
+            <section class="quote-card">
+              <div class="quote-mark">“</div>
+              <div>
+                <p>Você não precisa saber tudo. Só precisa começar.</p><span>UM PASSO DE CADA VEZ ✳</span>
+              </div>
+              <div class="quote-art" aria-hidden="true"><span>↗</span><i></i><b></b><em></em></div>
+            </section>
+          </div>
+
+          <aside class="right-column">
+            <section class="week-card">
+              <div class="week-heading">
+                <div>
+                  <p class="eyebrow">SEU RITMO</p>
+                  <h3>Essa semana</h3>
+                </div><button class="icon-button" aria-label="Informações sobre seu ritmo">···</button>
+              </div>
+              <div class="week-summary"><strong id="minutes-count">0</strong><span>minutos<br />de aprendizado</span>
+                <div class="week-badge">✦ no seu ritmo</div>
+              </div>
+              <div class="week-chart" aria-label="Atividade semanal">
+                <div class="chart-column"><span class="chart-bar bar-mon" id="bar-0"></span><small>SEG</small></div>
+                <div class="chart-column"><span class="chart-bar bar-tue" id="bar-1"></span><small>TER</small></div>
+                <div class="chart-column"><span class="chart-bar bar-wed" id="bar-2"></span><small>QUA</small></div>
+                <div class="chart-column"><span class="chart-bar bar-thu" id="bar-3"></span><small>QUI</small></div>
+                <div class="chart-column"><span class="chart-bar bar-fri" id="bar-4"></span><small>SEX</small></div>
+                <div class="chart-column"><span class="chart-bar bar-sat" id="bar-5"></span><small>SÁB</small></div>
+                <div class="chart-column"><span class="chart-bar bar-sun" id="bar-6"></span><small>DOM</small></div>
+              </div>
+            </section>
+
+            <section class="review-card" aria-labelledby="review-card-title">
+              <div class="review-card-heading">
+                <span class="review-card-icon" aria-hidden="true">↻</span>
+                <span class="review-count" id="review-count" aria-live="polite">0</span>
+              </div>
+              <p class="review-eyebrow">MEMÓRIA EM DIA</p>
+              <h3 id="review-card-title">Revisão inteligente</h3>
+              <p class="review-description" id="review-description">Conclua uma lição para receber sua primeira revisão.
+              </p>
+              <button class="review-button" id="review-now" type="button" data-lesson="" hidden>Revisar agora</button>
+              <details class="review-evidence">
+                <summary>Por que revisar?</summary>
+                <p>Pesquisas sobre prática distribuída indicam que rever em sessões separadas pode ajudar na retenção.
+                  Aqui, você tenta resolver de novo uma lição já concluída.</p>
+                <a href="https://doi.org/10.1037/0033-2909.132.3.354" target="_blank" rel="noopener noreferrer">Cepeda
+                  et
+                  al. (2006) — revisão quantitativa ↗</a>
+              </details>
+            </section>
+
+            <section class="goal-card">
+              <div class="goal-heading"><span class="goal-spark">✦</span>
+                <p>PEQUENAS VITÓRIAS</p>
+              </div>
+              <h3>Sua meta diária</h3>
+              <p class="goal-sub">Só 10 minutinhos. Você consegue!</p>
+              <div class="goal-progress-row">
+                <div class="goal-progress"><span id="goal-progress-fill"></span></div><strong
+                  id="goal-percent">0%</strong>
+              </div>
+              <div class="goal-footer"><span id="goal-minutes">0 de 10 min</span><span class="goal-heart">♡</span></div>
+            </section>
+
+            <section class="byte-assistant-card" aria-labelledby="byte-assistant-title">
+              <div class="byte-assistant-heading">
+                <span class="byte-assistant-icon" aria-hidden="true">🤖</span>
+                <div><span class="tip-label">SEU PARCEIRO DE CÓDIGO</span>
+                  <h3 id="byte-assistant-title">Byte</h3>
+                </div>
+              </div>
+              <p id="byte-message" aria-live="polite">Oi! Vamos dar mais um passo na sua jornada de programação?</p>
+              <div class="byte-assistant-actions">
+                <button type="button" class="byte-assistant-button" id="byte-tip-button">Outra dica</button>
+                <button type="button" class="byte-assistant-button primary" id="byte-recommend-button">Recomendar
+                  aula</button>
+              </div>
+            </section>
+
+            <section class="focus-timer-card" aria-labelledby="focus-timer-title">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">MODO FOCO · +15 XP</p>
+                  <h3 id="focus-timer-title" style="margin: 2px 0 0; font-size: 16px;">Temporizador de estudo</h3>
+                </div>
+                <select class="editor-challenge-select" id="focus-preset-select" style="min-width: 110px; height: 32px;" aria-label="Duração da sessão">
+                  <option value="25">25 min</option>
+                  <option value="15">15 min</option>
+                  <option value="5">5 min (teste)</option>
+                </select>
+              </div>
+              <div class="focus-timer-display" id="focus-timer-display">25:00</div>
+              <div class="focus-timer-actions">
+                <button type="button" class="button button-dark" id="focus-toggle-btn">▶ Iniciar foco</button>
+                <button type="button" class="copy-cheat-btn" id="focus-reset-btn">Reiniciar</button>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <section class="page-section alternate-page" id="page-trilhas">
+        <p class="eyebrow">TECNOLOGIA, CRIATIVIDADE E PRÁTICA</p>
+        <h1>Trilhas<span class="heading-dot">.</span></h1>
+        <p class="welcome-subtitle">Explore diferentes caminhos e avance no seu ritmo.</p>
+        <section class="catalog-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ENCONTRE SEU PRÓXIMO ASSUNTO</p>
+              <h2>Catálogo de trilhas</h2>
+            </div>
+          </div>
+          <div class="catalog-grid catalog-grid-full" id="catalog-grid"></div>
+        </section>
+        <section class="learning-tracks-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">AULAS INTERATIVAS · FÁCIL AO DESAFIO</p>
+              <h2>Suas trilhas</h2>
+            </div>
+          </div>
+          <div class="all-tracks-grid" id="all-tracks-grid"></div>
+        </section>
+        <section class="lesson-list-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">FÁCIL → AVANÇADO → CHEFÃO</p>
+              <h2>Série de exercícios</h2>
+            </div>
+          </div>
+          <label class="lesson-search" for="lesson-search-input">
+            <span>Buscar por linguagem ou assunto</span>
+            <input id="lesson-search-input" type="search" placeholder="Ex.: Python, funções, HTML..."
+              autocomplete="off">
+          </label>
+          <div class="lesson-filters" id="lesson-filters"></div>
+          <div class="lesson-list" id="lesson-list"></div>
+        </section>
+      </section>
+
+      <section class="page-section alternate-page" id="page-jornada">
+        <div id="journey-view"></div>
+      </section>
+
+      <section class="page-section alternate-page gamification-page" id="page-gamification">
+        <p class="eyebrow">JOGUE, APRENDA E EVOLUA</p>
+        <h1>Gamification<span class="heading-dot">.</span></h1>
+        <p class="welcome-subtitle">Acompanhe seu progresso e desbloqueie novas conquistas.</p>
+
+        <section class="gamification-level-card" aria-labelledby="gamification-level-label">
+          <div class="gamification-trophy" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M8 4h8v4a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v3m-4 3h8m-7-3h6v3H9v-3Z" />
+            </svg>
+          </div>
+          <div class="gamification-level-copy">
+            <p class="eyebrow">SEU NÍVEL ATUAL</p>
+            <div class="gamification-level-heading">
+              <h2 id="gamification-level-label">Nível 1 · Novato</h2>
+              <span id="gamification-level-xp">0 XP</span>
+            </div>
+            <div class="gamification-level-track"><span id="gamification-level-bar"></span></div>
+            <p id="gamification-level-next">Continue aprendendo para evoluir!</p>
+          </div>
+        </section>
+
+        <section class="daily-challenge-card" aria-labelledby="daily-challenge-title">
+          <div class="daily-challenge-copy">
+            <p class="eyebrow">DESAFIO DO DIA · +25 XP EXTRA</p>
+            <h2 id="daily-challenge-title">Preparando seu desafio...</h2>
+            <p id="daily-challenge-description">Uma atividade curta para manter seu ritmo de aprendizado.</p>
+            <div class="daily-challenge-meta"><span id="daily-challenge-course"></span><span
+                id="daily-challenge-status"></span></div>
+          </div>
+          <button type="button" class="button button-dark" id="daily-challenge-button" data-lesson="">Começar desafio
+            <span>↗</span></button>
+        </section>
+
+        <div class="gamification-stats">
+          <article class="gamification-stat-card">
+            <span aria-hidden="true">✦</span><strong id="gamification-xp">0</strong><small>XP conquistados</small>
+          </article>
+          <article class="gamification-stat-card">
+            <span aria-hidden="true">&lt;/&gt;</span><strong id="gamification-lessons">0</strong><small>Lições
+              concluídas</small>
+          </article>
+          <article class="gamification-stat-card">
+            <span aria-hidden="true">🔥</span><strong id="gamification-streak">0</strong><small>Dias de
+              sequência</small>
+          </article>
+        </div>
+
+        <section class="gamification-achievements-section">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">CADA MARCO CONTA</p>
+              <h2>Conquistas</h2>
+            </div>
+          </div>
+          <div class="profile-achievements-list gamification-achievements-list" id="gamification-achievements"></div>
+        </section>
+
+        <section class="gamification-ranking-section" aria-labelledby="ranking-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">APRENDA EM BOA COMPANHIA</p>
+              <h2 id="ranking-title">Ranking de estudantes</h2>
+              <p class="ranking-intro">Compare seu progresso com quem escolheu participar. Só mostramos primeiro nome e
+                XP.</p>
+            </div>
+          </div>
+          <div id="ranking-login-required" class="ranking-message" hidden>
+            <p>Entre ou crie uma conta para participar do ranking e sincronizar seu progresso.</p>
+            <a class="button button-dark" href="{{ url_for('login') }}">Entrar ou criar conta <span>↗</span></a>
+          </div>
+          <div id="ranking-content" hidden>
+            <label class="ranking-opt-in">
+              <input id="ranking-opt-in" type="checkbox" />
+              <span>Quero aparecer no ranking com meu primeiro nome e XP</span>
+            </label>
+            <p id="ranking-feedback" class="ranking-feedback" aria-live="polite"></p>
+            <ol id="ranking-list" class="ranking-list"></ol>
+          </div>
+        </section>
+      </section>
+
+      <section class="page-section alternate-page" id="page-editor">
+        <div class="editor-page-head">
+          <div>
+            <p class="eyebrow">PRÁTICA AO VIVO NO NAVEGADOR</p>
+            <h1>Editor de código<span class="heading-dot">.</span></h1>
+            <p class="welcome-subtitle">Escreva HTML, CSS, JavaScript ou Python e veja o resultado imediatamente.</p>
+          </div>
+          <div class="editor-mode-tabs" role="tablist" aria-label="Modo do editor">
+            <button type="button" class="tool-tab active" data-editor-mode="htmlcss">HTML &amp; CSS</button>
+            <button type="button" class="tool-tab" data-editor-mode="javascript">JavaScript</button>
+            <button type="button" class="tool-tab" data-editor-mode="python">Python</button>
+          </div>
+        </div>
+
+        <div class="editor-challenge-bar">
+          <div class="editor-challenge-info">
+            <strong id="editor-challenge-title">Modo Livre (HTML &amp; CSS)</strong>
+            <p id="editor-challenge-desc">Escreva HTML e CSS livremente e veja o resultado ao vivo no painel ao lado.</p>
+          </div>
+          <select class="editor-challenge-select" id="editor-challenge-select" aria-label="Escolher desafio ou modo livre"></select>
+        </div>
+
+        <div class="editor-workbench">
+          <div class="editor-pane">
+            <div class="pane-topbar">
+              <span id="editor-pane-label">CÓDIGO HTML &amp; CSS</span>
+              <div class="pane-actions">
+                <button type="button" class="copy-cheat-btn" id="editor-reset-btn">Restaurar</button>
+                <button type="button" class="button button-dark" id="editor-run-btn">▶ Executar</button>
+              </div>
+            </div>
+            <div class="code-editors-stack" id="editor-htmlcss-inputs">
+              <span class="code-sub-label">HTML</span>
+              <textarea class="code-textarea" id="editor-html-input" spellcheck="false" aria-label="Editor de HTML"></textarea>
+              <span class="code-sub-label">CSS</span>
+              <textarea class="code-textarea" id="editor-css-input" spellcheck="false" aria-label="Editor de CSS"></textarea>
+            </div>
+            <div class="code-editors-stack" id="editor-single-input-wrap" hidden>
+              <span class="code-sub-label" id="editor-single-label">JAVASCRIPT</span>
+              <textarea class="code-textarea" id="editor-code-input" style="min-height: 340px;" spellcheck="false" aria-label="Editor de código"></textarea>
+            </div>
+          </div>
+
+          <div class="preview-pane">
+            <div class="pane-topbar">
+              <span id="preview-pane-label">RESULTADO AO VIVO</span>
+              <div class="pane-actions">
+                <button type="button" class="copy-cheat-btn" id="editor-ai-explain-btn">🤖 Byte: Explicar erro</button>
+                <button type="button" class="button button-dark" id="editor-check-btn" hidden>✓ Verificar desafio</button>
+              </div>
+            </div>
+            <iframe class="preview-iframe" id="editor-preview" sandbox="allow-scripts" title="Visualização ao vivo do código HTML e CSS"></iframe>
+            <pre class="console-output" id="editor-console" hidden></pre>
+          </div>
+        </div>
+
+        <div class="editor-status-bar" id="editor-status-bar" hidden></div>
+        <div class="ai-explain-box" id="editor-ai-box" hidden></div>
+      </section>
+
+      <section class="page-section alternate-page" id="page-guia">
+        <div class="guide-page-head">
+          <div>
+            <p class="eyebrow">CONSULTA RÁPIDA E ORGANIZAÇÃO</p>
+            <h1>Guia e notas<span class="heading-dot">.</span></h1>
+            <p class="welcome-subtitle">Favoritos, anotações por lição, glossário de programação e cheat sheets.</p>
+          </div>
+          <div class="guide-tabs" role="tablist">
+            <button type="button" class="tool-tab active" data-guide-tab="glossario">Glossário</button>
+            <button type="button" class="tool-tab" data-guide-tab="cheatsheets">Cheat Sheets</button>
+            <button type="button" class="tool-tab" data-guide-tab="flashcards">Flashcards</button>
+            <button type="button" class="tool-tab" data-guide-tab="notas">Minhas anotações</button>
+            <button type="button" class="tool-tab" data-guide-tab="favoritos">Favoritos ★</button>
+          </div>
+        </div>
+
+        <input type="search" class="guide-search" id="guide-search-input" placeholder="Buscar termo, comando ou anotação..." autocomplete="off">
+
+        <div class="guide-panel active" id="guide-panel-glossario">
+          <div class="glossary-grid" id="glossary-grid"></div>
+        </div>
+        <div class="guide-panel" id="guide-panel-cheatsheets">
+          <div class="cheat-grid" id="cheat-grid"></div>
+        </div>
+        <div class="guide-panel" id="guide-panel-flashcards">
+          <div id="flashcards-stage"></div>
+        </div>
+        <div class="guide-panel" id="guide-panel-notas">
+          <div class="saved-notes-grid" id="saved-notes-grid"></div>
+        </div>
+        <div class="guide-panel" id="guide-panel-favoritos">
+          <div class="lesson-list" id="favorites-list"></div>
+        </div>
+      </section>
+
+      <section class="page-section alternate-page profile-page" id="page-perfil">
+        <div class="profile-page-heading">
+          <p class="eyebrow">SEU ESPAÇO DE APRENDIZADO</p>
+          <h1>Meu perfil<span class="heading-dot">.</span></h1>
+          <p class="welcome-subtitle">Acompanhe suas conquistas e veja até onde seu código já chegou.</p>
+        </div>
+
+        <div class="profile-layout">
+          <div class="profile-main-column">
+            <section class="profile-showcase">
+              <div class="profile-cover" aria-hidden="true">
+                <span class="profile-cover-code">&lt;/&gt;</span>
+                <span class="profile-cover-caption">START.DEV · SUA JORNADA</span>
+                <span class="profile-cover-orbit"></span>
+              </div>
+              <div class="profile-identity-row">
+                <div class="profile-avatar-wrap">
+                  <div class="profile-avatar" id="profile-avatar" role="img" aria-label="Avatar do perfil"
+                    data-initial="{{ inicial | default('A') }}">{{ inicial | default('A') }}</div>
+                  <button class="profile-avatar-edit" id="edit-profile-avatar" type="button"
+                    aria-label="Personalizar foto ou avatar">✎</button>
+                </div>
+                <div class="profile-identity-copy">
+                  <span class="eyebrow">{{ nivel_programacao | default('APRENDIZ DESDE HOJE') }}</span>
+                  <div class="profile-name-line">
+                    <h2>{{ nome | default('Alex') }}</h2>
+                    <button class="profile-name-edit" id="edit-profile-name" type="button" aria-label="Alterar nome"
+                      title="Alterar nome">✎</button>
+                  </div>
+                  <p class="profile-email">{{ email | default('Curioso por natureza') }}</p>
+                  <p class="profile-since">Por aqui desde {{ data_cadastro | default('hoje') }}</p>
+                  <p class="profile-bio-text" id="profile-bio-display">{{ bio or 'Adicione uma bio curta contando seus objetivos com programação.' }}</p>
+                  <div class="profile-links-row" id="profile-links-display">
+                    {% if github_url %}
+                      <a class="profile-social-pill" href="{{ github_url }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+                    {% endif %}
+                    {% if instagram_url %}
+                      <a class="profile-social-pill" href="{{ instagram_url }}" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                    {% endif %}
+                    <button type="button" class="welcome-edit-link" id="edit-profile-details">Editar bio e links</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <div class="profile-stats">
+              <div class="profile-stat-card">
+                <span class="profile-stat-icon" aria-hidden="true">✦</span>
+                <strong id="profile-xp">0</strong>
+                <span>XP conquistados</span>
+              </div>
+              <div class="profile-stat-card">
+                <span class="profile-stat-icon" aria-hidden="true">&lt;/&gt;</span>
+                <strong id="profile-lessons">0</strong>
+                <span>lições concluídas</span>
+              </div>
+              <div class="profile-stat-card">
+                <span class="profile-stat-icon" aria-hidden="true">◷</span>
+                <strong id="profile-minutes">0</strong>
+                <span id="profile-hours-sub">minutos estudados (0h)</span>
+              </div>
+              <div class="profile-stat-card">
+                <span class="profile-stat-icon" aria-hidden="true">🏆</span>
+                <strong id="profile-courses-done">0</strong>
+                <span>trilhas completas</span>
+              </div>
+              <div class="profile-stat-card">
+                <span class="profile-stat-icon" aria-hidden="true">🔥</span>
+                <strong id="profile-streak">1</strong>
+                <span>dias de sequência</span>
+              </div>
+            </div>
+
+            <section class="profile-reminder-card">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">ROTINA DIÁRIA</p>
+                  <h2>Lembrete de estudo</h2>
+                </div>
+              </div>
+              <div class="profile-reminder-row">
+                <label class="ranking-opt-in" style="margin: 0;">
+                  <input type="checkbox" id="reminder-enabled">
+                  <span>Ativar lembrete diário por notificação</span>
+                </label>
+                <input type="time" class="reminder-time-input" id="reminder-time" value="19:00" aria-label="Horário do lembrete">
+              </div>
+            </section>
+
+            <section class="profile-cert-card">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">CONQUISTA OFICIAL</p>
+                  <h2>Certificado de conclusão</h2>
+                </div>
+              </div>
+              <p class="welcome-subtitle" style="margin-bottom: 12px;">Emita um certificado em PNG ou PDF para qualquer trilha concluída.</p>
+              <div class="profile-reminder-row">
+                <select class="editor-challenge-select" id="cert-course-select" aria-label="Selecionar trilha para certificado"></select>
+                <button type="button" class="button button-dark" id="open-cert-modal">Emitir certificado ↗</button>
+              </div>
+            </section>
+
+            <section class="profile-achievements-section">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">CADA PASSO CONTA</p>
+                  <h2>Conquistas</h2>
+                </div>
+                <span class="profile-section-note">Seus marcos de programação</span>
+              </div>
+              <div class="profile-achievements-list" id="profile-achievements"></div>
+            </section>
+
+            <div class="profile-account-actions">
+              <a class="reset-button" href="{{ url_for('onboarding') }}" style="text-decoration: none;">Alterar meu
+                nível</a>
+              <button class="reset-button" id="reset-progress">Recomeçar meu progresso</button>
+              <a class="reset-button" href="{{ url_for('logout') }}" style="text-decoration: none;">Sair da conta</a>
+            </div>
+          </div>
+
+          <aside class="profile-side-column">
+            <section class="profile-byte-card">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">SEU PARCEIRO DE JORNADA</p>
+                  <h2>Byte</h2>
+                </div>
+                <span class="profile-byte-spark" aria-hidden="true">✦</span>
+              </div>
+              <div id="profile-mascot"></div>
+              <div class="profile-level-progress">
+                <div class="profile-level-labels">
+                  <strong id="profile-level-label">Nível 1 · Novato</strong>
+                  <span id="profile-level-xp">0 XP</span>
+                </div>
+                <div class="profile-level-track"><span id="profile-level-bar"></span></div>
+                <p id="profile-level-next">Continue aprendendo para evoluir!</p>
+              </div>
+            </section>
+
+            <section class="profile-tracks-card">
+              <div class="profile-section-heading">
+                <div>
+                  <p class="eyebrow">SEUS CAMINHOS</p>
+                  <h2>Trilhas</h2>
+                </div>
+                <button class="profile-see-all" type="button" data-page="trilhas">Ver todas <span
+                    aria-hidden="true">→</span></button>
+              </div>
+              <div class="profile-track-list" id="profile-tracks"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+
+      <nav class="mobile-nav" aria-label="Navegação inferior">
+        <button class="mobile-nav-link active" data-page="inicio" aria-current="page">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Início</span>
+        </button>
+        <button class="mobile-nav-link" data-page="trilhas">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5v-12ZM4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10h6" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Trilhas</span>
+        </button>
+        <button class="mobile-nav-link" data-page="gamification">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="M8 4h8v4a4 4 0 0 1-8 0V4Zm0 2H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4m-4 2v3m-4 3h8m-7-3h6v3H9v-3Z" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Gamificação</span>
+        </button>
+        <button class="mobile-nav-link" data-page="editor">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <path d="m8 8-4 4 4 4m8-8 4 4-4 4m-5 3 2-14" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Editor</span>
+        </button>
+        <button class="mobile-nav-link" data-page="perfil">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="8" r="4" />
+              <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Perfil</span>
+        </button>
+        <a class="mobile-nav-link" href="{{ url_for('comunidade') }}">
+          <span class="mobile-nav-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+              <circle cx="7" cy="7" r="3" />
+              <circle cx="17" cy="7" r="3" />
+              <circle cx="12" cy="17" r="3" />
+              <path d="m9.5 9 1.4 5m3.6-5-1.4 5M10 7h4" />
+            </svg>
+          </span>
+          <span class="mobile-nav-label">Comunidade</span>
+        </a>
+      </nav>
+    </main>
+  </div>
+
+  <dialog class="lesson-dialog" id="lesson-dialog" aria-labelledby="lesson-title">
+    <div class="duo-shell" id="lesson-content"></div>
+  </dialog>
+  <dialog class="avatar-dialog" id="avatar-dialog" aria-labelledby="avatar-dialog-title">
+    <div class="avatar-dialog-content">
+      <button class="avatar-dialog-close" id="close-avatar-dialog" type="button"
+        aria-label="Fechar seleção de avatar">×</button>
+      <p class="eyebrow">SUA IDENTIDADE DE DEV</p>
+      <h2 id="avatar-dialog-title">Escolha seu avatar</h2>
+      <p>Selecione um companheiro para representar seu perfil.</p>
+      <div class="avatar-options">
+        <button class="avatar-option" type="button" data-avatar-choice="🤖" aria-label="Escolher avatar Byte, o robô"
+          aria-pressed="false"><span aria-hidden="true">🤖</span><small>Byte</small></button>
+        <button class="avatar-option" type="button" data-avatar-choice="🧑‍💻"
+          aria-label="Escolher avatar pessoa programadora" aria-pressed="false"><span
+            aria-hidden="true">🧑‍💻</span><small>Coder</small></button>
+        <button class="avatar-option" type="button" data-avatar-choice="👾" aria-label="Escolher avatar Pixel"
+          aria-pressed="false"><span aria-hidden="true">👾</span><small>Pixel</small></button>
+        <button class="avatar-option" type="button" data-avatar-choice="🚀" aria-label="Escolher avatar Explorador"
+          aria-pressed="false"><span aria-hidden="true">🚀</span><small>Explorer</small></button>
+        <button class="avatar-option" type="button" data-avatar-choice="🎮" aria-label="Escolher avatar Player"
+          aria-pressed="false"><span aria-hidden="true">🎮</span><small>Player</small></button>
+        <button class="avatar-option" type="button" data-avatar-choice="🛸" aria-label="Escolher avatar Órbita"
+          aria-pressed="false"><span aria-hidden="true">🛸</span><small>Órbita</small></button>
+      </div>
+      <div class="avatar-photo-controls">
+        <button class="avatar-photo-button" id="choose-profile-photo" type="button">Usar minha foto</button>
+        <button class="avatar-photo-button avatar-photo-remove" id="remove-profile-photo" type="button" hidden>Remover
+          foto</button>
+        <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+      <p class="avatar-dialog-hint">JPG, PNG ou WEBP de até 5 MB. Sua foto fica salva neste aparelho.</p>
+    </div>
+  </dialog>
+  <dialog class="avatar-dialog name-dialog" id="name-dialog" aria-labelledby="name-dialog-title">
+    <form class="avatar-dialog-content name-dialog-content" action="{{ url_for('atualizar_nome') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="avatar-dialog-close" id="close-name-dialog" type="button"
+        aria-label="Fechar alteração de nome">×</button>
+      <p class="eyebrow">SUA IDENTIDADE DE DEV</p>
+      <h2 id="name-dialog-title">Alterar nome</h2>
+      <p>Este nome aparecerá no seu perfil e na sua jornada.</p>
+      <label class="name-field-label" for="profile-name-input">Seu nome</label>
+      <input class="name-field" id="profile-name-input" name="nome" type="text" value="{{ nome | default('Alex') }}"
+        autocomplete="name" minlength="2" maxlength="60" required>
+      <button class="button button-dark name-save-button" type="submit">Salvar nome</button>
+    </form>
+  </dialog>
+  <dialog class="avatar-dialog name-dialog" id="details-dialog" aria-labelledby="details-dialog-title">
+    <form class="avatar-dialog-content name-dialog-content" id="details-form" action="{{ url_for('atualizar_detalhes_perfil') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button class="avatar-dialog-close" id="close-details-dialog" type="button" aria-label="Fechar edição de perfil">×</button>
+      <p class="eyebrow">SOBRE VOCÊ</p>
+      <h2 id="details-dialog-title">Bio e links sociais</h2>
+      <label class="name-field-label" for="profile-bio-input">Bio curta</label>
+      <input class="name-field" id="profile-bio-input" name="bio" type="text" value="{{ bio | default('') }}" maxlength="240" placeholder="Ex.: Aprendendo Python e Desenvolvimento Web">
+      <label class="name-field-label" for="profile-github-input" style="margin-top: 10px;">GitHub (URL ou @usuário)</label>
+      <input class="name-field" id="profile-github-input" name="github_url" type="text" value="{{ github_url | default('') }}" placeholder="https://github.com/seuusuario">
+      <label class="name-field-label" for="profile-instagram-input" style="margin-top: 10px;">Instagram (URL ou @usuário)</label>
+      <input class="name-field" id="profile-instagram-input" name="instagram_url" type="text" value="{{ instagram_url | default('') }}" placeholder="@seuusuario">
+      <button class="button button-dark name-save-button" type="submit" style="margin-top: 14px;">Salvar detalhes</button>
+    </form>
+  </dialog>
+  <dialog class="avatar-dialog" id="cert-dialog" aria-labelledby="cert-dialog-title">
+    <div class="avatar-dialog-content" style="max-width: 680px; width: min(680px, calc(100vw - 24px));">
+      <button class="avatar-dialog-close" id="close-cert-dialog" type="button" aria-label="Fechar certificado">×</button>
+      <p class="eyebrow">CERTIFICADO START.DEV</p>
+      <h2 id="cert-dialog-title">Seu certificado de conclusão</h2>
+      <canvas id="cert-canvas" class="cert-preview-canvas" width="900" height="560"></canvas>
+      <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+        <button type="button" class="button button-dark" id="download-cert-png">⬇ Baixar imagem (PNG)</button>
+        <button type="button" class="reset-button" id="print-cert-pdf" style="margin-top: 0;">🖨 Imprimir / Salvar PDF</button>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+
+</html>

@@ -1,0 +1,28 @@
+{
+  "name": "startdev-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "mobile:add:android": "cap add android",
+    "mobile:add:ios": "cap add ios",
+    "mobile:sync": "cap sync",
+    "mobile:open:android": "cap open android",
+    "mobile:open:ios": "cap open ios",
+    "test:frontend": "node --test tests/learning-state.test.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.1.1",
+    "@capacitor/core": "^9.1.1",
+    "@capacitor/ios": "^9.1.1",
+    "@supabase/server": "^1.10.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.1.1",
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "tar": "^8.0.2"
+  }
+}

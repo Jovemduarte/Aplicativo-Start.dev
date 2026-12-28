@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#131f24">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Start.dev">
+    <title>Start.dev — Seu Nível em Programação</title>
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: #131f24;
+            color: #f1f5f9;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .onboarding-top {
+            width: 100%;
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 26px 24px 10px;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .brand-mini {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0;
+        }
+
+        .brand-mini img {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .progress-bar-track {
+            flex: 1;
+            height: 12px;
+            background: #23333b;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            width: 65%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1cb0f6, #8966cb);
+            transition: width 0.35s ease;
+        }
+
+        .onboarding-main {
+            flex: 1;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto;
+            padding: 28px 24px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-header {
+            margin-bottom: 28px;
+        }
+
+        .question-kicker {
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #38bdf8;
+            margin-bottom: 8px;
+        }
+
+        .question-header h1 {
+            font-size: clamp(22px, 3.5vw, 29px);
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: #ffffff;
+            line-height: 1.25;
+        }
+
+        .question-header p {
+            margin-top: 8px;
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        .level-options {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .level-option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            width: 100%;
+            padding: 18px 22px;
+            background: #131f24;
+            border: 2px solid #2b3e47;
+            border-bottom-width: 4px;
+            border-radius: 16px;
+            color: #f1f5f9;
+            font-size: 16px;
+            font-weight: 700;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+        }
+
+        .level-option:hover {
+            background: #1a2a31;
+            border-color: #3d5662;
+        }
+
+        .level-option.selected {
+            background: #192d38;
+            border-color: #1cb0f6;
+            color: #38bdf8;
+        }
+
+        .level-option:active {
+            transform: translateY(1px);
+        }
+
+        /* Ícone de 4 barras progressivas */
+        .signal-bars {
+            display: inline-flex;
+            align-items: flex-end;
+            gap: 3.5px;
+            width: 28px;
+            height: 22px;
+            flex-shrink: 0;
+        }
+
+        .signal-bars span {
+            width: 5px;
+            border-radius: 3px;
+            background: #2b3e47;
+            transition: background-color 0.18s ease;
+        }
+
+        .signal-bars span:nth-child(1) { height: 7px; }
+        .signal-bars span:nth-child(2) { height: 11px; }
+        .signal-bars span:nth-child(3) { height: 15px; }
+        .signal-bars span:nth-child(4) { height: 20px; }
+
+        .signal-bars span.lit {
+            background: #1cb0f6;
+        }
+
+        .level-label {
+            flex: 1;
+            line-height: 1.35;
+        }
+
+        .onboarding-footer {
+            border-top: 2px solid #22323a;
+            background: #131f24;
+            padding: 20px 24px;
+        }
+
+        .footer-inner {
+            max-width: 640px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 14px;
+        }
+
+        .continue-btn {
+            min-width: 170px;
+            height: 48px;
+            padding: 0 28px;
+            border: 0;
+            border-bottom: 4px solid #1285bc;
+            border-radius: 14px;
+            background: #1cb0f6;
+            color: #0b1920;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: filter 0.15s ease, transform 0.12s ease;
+        }
+
+        .continue-btn:hover:not(:disabled) {
+            filter: brightness(1.08);
+        }
+
+        .continue-btn:active:not(:disabled) {
+            transform: translateY(2px);
+            border-bottom-width: 2px;
+        }
+
+        .continue-btn:disabled {
+            background: #23333b;
+            border-bottom-color: #1c2930;
+            color: #526773;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 520px) {
+            .onboarding-main {
+                padding: 20px 16px 28px;
+            }
+            .level-option {
+                padding: 15px 16px;
+                font-size: 14.5px;
+                gap: 14px;
+            }
+            .continue-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="onboarding-top">
+        <div class="brand-mini">
+            <img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev">
+        </div>
+        <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+    </header>
+
+    <main class="onboarding-main">
+        <div class="question-header">
+            <p class="question-kicker">Olá, {{ primeiro_nome }}!</p>
+            <h1>Quanto você já sabe de programação?</h1>
+            <p>Escolha a opção que melhor descreve sua experiência atual.</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('onboarding') }}" id="onboardingForm">
+            <input type="hidden" name="nivel_programacao" id="nivelInput" value="{{ nivel_atual or '' }}">
+
+            <div class="level-options" role="radiogroup" aria-label="Nível de conhecimento em programação">
+                <button type="button" class="level-option" data-value="Não sei nada de programação">
+                    <span class="signal-bars" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span>
+                    </span>
+                    <span class="level-label">Não sei nada de programação</span>
+                </button>
+
+                <button type="button" class="level-option" data-value="Conheço alguns conceitos básicos">
+                    <span class="signal-bars" aria-hidden="true">
+                        <span class="lit"></span><span></span><span></span><span></span>
+                    </span>
+                    <span class="level-label">Conheço alguns conceitos básicos</span>
+                </button>
+
+                <button type="button" class="level-option" data-value="Consigo criar códigos simples">
+                    <span class="signal-bars" aria-hidden="true">
+                        <span class="lit"></span><span class="lit"></span><span></span><span></span>
+                    </span>
+                    <span class="level-label">Consigo criar códigos simples</span>
+                </button>
+
+                <button type="button" class="level-option" data-value="Consigo desenvolver projetos variados">
+                    <span class="signal-bars" aria-hidden="true">
+                        <span class="lit"></span><span class="lit"></span><span class="lit"></span><span></span>
+                    </span>
+                    <span class="level-label">Consigo desenvolver projetos variados</span>
+                </button>
+
+                <button type="button" class="level-option" data-value="Domino programação e frameworks em detalhes">
+                    <span class="signal-bars" aria-hidden="true">
+                        <span class="lit"></span><span class="lit"></span><span class="lit"></span><span class="lit"></span>
+                    </span>
+                    <span class="level-label">Domino programação e frameworks em detalhes</span>
+                </button>
+            </div>
+        </form>
+    </main>
+
+    <footer class="onboarding-footer">
+        <div class="footer-inner">
+            <button type="submit" form="onboardingForm" class="continue-btn" id="continueBtn" disabled>
+                Continuar
+            </button>
+        </div>
+    </footer>
+
+    <script>
+        const options = document.querySelectorAll('.level-option');
+        const nivelInput = document.getElementById('nivelInput');
+        const continueBtn = document.getElementById('continueBtn');
+        const progressFill = document.getElementById('progressFill');
+
+        function selectOption(optionBtn) {
+            options.forEach((btn) => btn.classList.remove('selected'));
+            optionBtn.classList.add('selected');
+            nivelInput.value = optionBtn.dataset.value;
+            continueBtn.disabled = false;
+            progressFill.style.width = '100%';
+        }
+
+        options.forEach((btn) => {
+            if (nivelInput.value && btn.dataset.value === nivelInput.value) {
+                selectOption(btn);
+            }
+            btn.addEventListener('click', () => selectOption(btn));
+        });
+    </script>
+
+</body>
+
+</html>

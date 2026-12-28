@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Start.dev</string>
+    <string name="title_activity_main">Start.dev</string>
+    <string name="package_name">com.startdev.app</string>
+    <string name="custom_url_scheme">com.startdev.app</string>
+</resources>

@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f4fb">
+  <meta name="description" content="Compartilhe projetos, troque conhecimentos e estude com a comunidade Start.dev.">
+  <title>Comunidade — Start.dev</title>
+  <link rel="manifest" href="{{ url_for('manifest') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='community.css') }}">
+  <script src="{{ url_for('static', filename='community.js') }}" defer></script>
+</head>
+
+<body class="community-body">
+  {% macro friendship_controls(pessoa, csrf_token, current_user_id) %}
+    {% if pessoa.amizade_status == 'accepted' %}
+      <span class="social-status">Amigos</span>
+      <form method="post" action="{{ url_for('responder_amizade', amizade_id=pessoa.amizade_id, acao='remover') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="social-button social-button-muted" type="submit">Desfazer amizade</button>
+      </form>
+    {% elif pessoa.amizade_status == 'pending' and pessoa.amizade_solicitante_id == current_user_id %}
+      <span class="social-status">Pedido enviado</span>
+      <form method="post" action="{{ url_for('responder_amizade', amizade_id=pessoa.amizade_id, acao='cancelar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="social-button social-button-muted" type="submit">Cancelar</button>
+      </form>
+    {% elif pessoa.amizade_status == 'pending' %}
+      <form method="post" action="{{ url_for('responder_amizade', amizade_id=pessoa.amizade_id, acao='aceitar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="social-button social-button-primary" type="submit">Aceitar amizade</button>
+      </form>
+      <form method="post" action="{{ url_for('responder_amizade', amizade_id=pessoa.amizade_id, acao='recusar') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="social-button social-button-muted" type="submit">Recusar</button>
+      </form>
+    {% else %}
+      <form method="post" action="{{ url_for('solicitar_amizade', outro_usuario_id=pessoa.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="social-button social-button-muted" type="submit">Adicionar amigo</button>
+      </form>
+    {% endif %}
+  {% endmacro %}
+
+  <header class="community-header">
+    <a class="community-brand" href="{{ url_for('tela_app') }}" aria-label="Voltar ao Start.dev">
+      <span class="community-brand-mark">&lt;/&gt;</span>
+      <span>Start<span>.</span>dev</span>
+    </a>
+    <nav class="community-header-nav" aria-label="Navegação da comunidade">
+      <a href="{{ url_for('tela_app') }}">Minhas trilhas</a>
+      <a href="{{ url_for('comunidade', perfil=usuario.id) }}">Meu portfólio</a>
+      <button id="community-theme-toggle" class="community-theme-toggle" type="button" aria-label="Ativar tema escuro">☾</button>
+      <a class="community-logout" href="{{ url_for('logout') }}">Sair</a>
+    </nav>
+  </header>
+
+  <main class="community-main">
+    <section class="community-hero">
+      <div>
+        <p class="community-eyebrow">APRENDER TAMBÉM É CONSTRUIR JUNTO</p>
+        <h1>Comunidade<span>.</span></h1>
+        <p>Compartilhe o que está criando, conheça outros programadores e encontre seu grupo de estudos.</p>
+      </div>
+      <div class="community-hero-mark" aria-hidden="true">✦</div>
+    </section>
+
+    {% with notices = get_flashed_messages(with_categories=true) %}
+      {% if notices %}
+        <div class="community-notices" aria-live="polite">
+          {% for category, message in notices %}
+            <p class="community-notice {{ category }}">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% if perfil %}
+      <section class="community-card portfolio-profile">
+        <a class="community-back-link" href="{{ url_for('comunidade') }}">← Voltar à comunidade</a>
+        <div class="portfolio-profile-heading">
+          <div class="portfolio-avatar" aria-hidden="true">{{ perfil.nome[0]|upper }}</div>
+          <div class="portfolio-profile-copy">
+            <p class="community-eyebrow">PORTFÓLIO DE PROGRAMADOR</p>
+            <h2>{{ perfil.nome }}</h2>
+            <p>{{ perfil.nivel_programacao or 'Estudante Start.dev' }}</p>
+          </div>
+          {% if perfil.id != usuario.id %}
+            <div class="portfolio-profile-actions">
+              <form method="post" action="{{ url_for('alternar_seguir', outro_usuario_id=perfil.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button class="social-button social-button-primary" type="submit">
+                  {{ 'Deixar de seguir' if perfil.seguindo else 'Seguir' }}
+                </button>
+              </form>
+              {{ friendship_controls(perfil, csrf_token, usuario.id) }}
+            </div>
+          {% else %}
+            <a class="social-button social-button-muted profile-add-project" href="{{ url_for('comunidade') }}#portfolio-form">Adicionar projeto</a>
+          {% endif %}
+        </div>
+        <nav class="profile-tabs" aria-label="Seções do perfil">
+          <a class="{{ 'active' if perfil_aba == 'portfolio' else '' }}" href="{{ url_for('comunidade', perfil=perfil.id, aba='portfolio') }}" {% if perfil_aba == 'portfolio' %}aria-current="page"{% endif %}>Portfólio</a>
+          <a class="{{ 'active' if perfil_aba == 'publicacoes' else '' }}" href="{{ url_for('comunidade', perfil=perfil.id, aba='publicacoes') }}" {% if perfil_aba == 'publicacoes' %}aria-current="page"{% endif %}>Publicações</a>
+        </nav>
+        {% if perfil_aba == 'portfolio' %}
+          <div class="portfolio-profile-projects">
+            <div class="portfolio-projects-heading">
+              <h3>Projetos de {{ perfil.nome }}</h3>
+              <span>{{ projetos_perfil|length }} {{ 'projeto' if projetos_perfil|length == 1 else 'projetos' }}</span>
+            </div>
+            {% if projetos_perfil %}
+              <div class="project-grid">
+                {% for projeto in projetos_perfil %}
+                  <article class="project-card">
+                    <div class="project-card-top">
+                      <span class="project-code-mark" aria-hidden="true">&lt;/&gt;</span>
+                      {% if perfil.id == usuario.id and not projeto.publico %}
+                        <span class="project-privacy">Privado</span>
+                      {% endif %}
+                    </div>
+                    <h4>{{ projeto.titulo }}</h4>
+                    <p>{{ projeto.descricao }}</p>
+                    {% if projeto.tecnologias %}<span class="project-technologies">{{ projeto.tecnologias }}</span>{% endif %}
+                    {% if projeto.publico and projeto.url %}
+                      <a class="project-open-link" href="{{ projeto.url }}" target="_blank" rel="noopener noreferrer">Abrir projeto ↗</a>
+                    {% endif %}
+                  </article>
+                {% endfor %}
+              </div>
+            {% elif perfil.id == usuario.id %}
+              <p class="community-empty">Seus projetos feitos aparecerão aqui. Adicione um projeto pela comunidade para começar.</p>
+            {% else %}
+              <p class="community-empty">Este perfil ainda não tem projetos públicos.</p>
+            {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endif %}
+
+    {% if not perfil or perfil_aba == 'publicacoes' %}
+    <div class="community-layout{{ ' profile-layout' if perfil else '' }}">
+      <div class="community-main-column">
+        {% if not perfil %}
+        <section class="community-card post-composer">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">TROQUE IDEIAS E APRENDIZADOS</p>
+              <h2>Compartilhe com a comunidade</h2>
+            </div>
+            <span class="community-heading-icon" aria-hidden="true">✎</span>
+          </div>
+          <form method="post" action="{{ url_for('criar_publicacao') }}" class="community-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label class="sr-only" for="post-text">Sua publicação</label>
+            <textarea class="social-field social-textarea" id="post-text" name="texto" maxlength="1000" rows="3" placeholder="O que você está aprendendo ou construindo?" required></textarea>
+            <div class="community-form-footer">
+              <span>Compartilhe uma dúvida, dica ou conquista. Até 1.000 caracteres.</span>
+              <button class="social-button social-button-primary" type="submit">Publicar <span aria-hidden="true">↗</span></button>
+            </div>
+          </form>
+        </section>
+        {% endif %}
+
+        <section class="community-feed-section" aria-labelledby="feed-heading">
+          <div class="community-section-heading">
+            <div>
+              <p class="community-eyebrow">{{ 'PUBLICAÇÕES DO PERFIL' if perfil else 'CONVERSAS DA COMUNIDADE' }}</p>
+              <h2 id="feed-heading">{{ 'Publicações de ' ~ perfil.nome if perfil else 'Publicações recentes' }}</h2>
+            </div>
+            <span class="community-section-count">{{ feed|length }} {{ 'publicações' if perfil else 'recentes' }}</span>
+          </div>
+
+          {% if feed %}
+            <div class="community-feed">
+              {% for publicacao in feed %}
+                <article class="community-card feed-card" id="publicacao-{{ publicacao.id }}">
+                  <header class="feed-author">
+                    <a class="feed-avatar" href="{{ url_for('comunidade', perfil=publicacao.usuario_id) }}" aria-label="Ver portfólio de {{ publicacao.autor_nome }}">{{ publicacao.autor_nome[0]|upper }}</a>
+                    <div class="feed-author-copy">
+                      <a href="{{ url_for('comunidade', perfil=publicacao.usuario_id) }}">{{ publicacao.autor_nome }}</a>
+                      <time>{{ publicacao.criado_em }}</time>
+                    </div>
+                  </header>
+                  <p class="feed-content">{{ publicacao.texto }}</p>
+                  <div class="feed-actions">
+                    <form method="post" action="{{ url_for('curtir_publicacao', publicacao_id=publicacao.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="feed-action {{ 'liked' if publicacao.curtiu else '' }}" type="submit" aria-label="{{ 'Descurtir' if publicacao.curtiu else 'Curtir' }} publicação">
+                        {{ '♥ Curtido' if publicacao.curtiu else '♡ Curtir' }} · {{ publicacao.total_curtidas }}
+                      </button>
+                    </form>
+                    <span class="feed-comment-count">◷ {{ publicacao.total_comentarios }} comentários</span>
+                  </div>
+                  {% if publicacao.comentarios %}
+                    <div class="feed-comments">
+                      {% for comentario in publicacao.comentarios %}
+                        <p class="feed-comment"><a href="{{ url_for('comunidade', perfil=comentario.autor_id) }}">{{ comentario.autor_nome }}</a> {{ comentario.texto }}</p>
+                      {% endfor %}
+                    </div>
+                  {% endif %}
+                  <form class="comment-form" method="post" action="{{ url_for('comentar_publicacao', publicacao_id=publicacao.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <label class="sr-only" for="comment-{{ publicacao.id }}">Escreva um comentário</label>
+                    <input class="social-field" id="comment-{{ publicacao.id }}" name="texto" maxlength="500" placeholder="Escreva um comentário..." required>
+                    <button class="social-button social-button-muted" type="submit">Comentar</button>
+                  </form>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="community-card community-empty-card">
+              <span aria-hidden="true">✦</span>
+              <h3>{{ 'Ainda sem publicações' if perfil else 'Comece a conversa' }}</h3>
+              <p>{{ 'As publicações de ' ~ perfil.nome ~ ' aparecerão aqui.' if perfil else 'Compartilhe uma dica ou uma dúvida para abrir espaço para novas trocas.' }}</p>
+            </div>
+          {% endif %}
+        </section>
+
+        {% if not perfil %}
+        <section class="community-card public-projects-section">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">FEITO PELA COMUNIDADE</p>
+              <h2>Projetos compartilhados</h2>
+            </div>
+            <span class="community-heading-icon" aria-hidden="true">&lt;/&gt;</span>
+          </div>
+          {% if projetos_publicos %}
+            <div class="project-grid">
+              {% for projeto in projetos_publicos %}
+                <article class="project-card">
+                  <div class="project-card-top"><span class="project-code-mark" aria-hidden="true">&lt;/&gt;</span></div>
+                  <h3>{{ projeto.titulo }}</h3>
+                  <p>{{ projeto.descricao }}</p>
+                  {% if projeto.tecnologias %}<span class="project-technologies">{{ projeto.tecnologias }}</span>{% endif %}
+                  <div class="project-card-footer">
+                    <a href="{{ url_for('comunidade', perfil=projeto.usuario_id) }}">{{ projeto.autor_nome }}</a>
+                    {% if projeto.url %}<a class="project-open-link" href="{{ projeto.url }}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>{% endif %}
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="community-empty">Projetos publicados por estudantes aparecerão aqui.</p>
+          {% endif %}
+        </section>
+        {% endif %}
+      </div>
+
+      {% if not perfil %}
+      <aside class="community-side-column">
+        <section class="community-card portfolio-card" id="portfolio-form">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">MOSTRE O QUE VOCÊ CRIA</p>
+              <h2>Meu portfólio</h2>
+            </div>
+            <a class="community-heading-link" href="{{ url_for('comunidade', perfil=usuario.id) }}" aria-label="Abrir meu portfólio">↗</a>
+          </div>
+          <p class="community-card-description">Cadastre projetos e escolha quando quer compartilhá-los com outras pessoas.</p>
+          <form class="community-form project-form" method="post" action="{{ url_for('criar_projeto') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="project-title">Nome do projeto</label>
+            <input class="social-field" id="project-title" name="titulo" maxlength="80" placeholder="Ex.: Meu primeiro site" required>
+            <label for="project-description">Descrição</label>
+            <textarea class="social-field social-textarea" id="project-description" name="descricao" rows="3" maxlength="1000" placeholder="O que você construiu?" required></textarea>
+            <label for="project-technologies">Tecnologias</label>
+            <input class="social-field" id="project-technologies" name="tecnologias" maxlength="200" placeholder="HTML, CSS, JavaScript">
+            <label for="project-url">Link do projeto <span>(opcional)</span></label>
+            <input class="social-field" id="project-url" name="url" type="url" maxlength="300" placeholder="https://...">
+            <label class="publish-choice">
+              <input type="checkbox" name="publico">
+              <span><strong>Publicar no portfólio</strong><small>Desmarcado, o projeto fica privado.</small></span>
+            </label>
+            <button class="social-button social-button-primary social-button-wide" type="submit">Salvar projeto</button>
+          </form>
+
+          <div class="my-project-list">
+            <h3>Seus projetos <span>{{ meus_projetos|length }}</span></h3>
+            {% if meus_projetos %}
+              {% for projeto in meus_projetos %}
+                <article class="my-project-row">
+                  <div class="my-project-copy">
+                    <strong>{{ projeto.titulo }}</strong>
+                    <span class="project-privacy {{ 'published' if projeto.publico else '' }}">{{ 'Publicado' if projeto.publico else 'Privado' }}</span>
+                  </div>
+                  <div class="my-project-actions">
+                    <form method="post" action="{{ url_for('alterar_visibilidade_projeto', projeto_id=projeto.id) }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <input type="hidden" name="publico" value="{{ 0 if projeto.publico else 1 }}">
+                      <button class="text-action" type="submit">{{ 'Tornar privado' if projeto.publico else 'Publicar' }}</button>
+                    </form>
+                    <form method="post" action="{{ url_for('excluir_projeto', projeto_id=projeto.id) }}" data-confirm="Tem certeza que deseja excluir este projeto?">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="text-action danger" type="submit">Excluir</button>
+                    </form>
+                  </div>
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="community-empty">Seus projetos salvos aparecerão aqui.</p>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="community-card network-card">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">CONEXÕES COM PROPÓSITO</p>
+              <h2>Amizades</h2>
+            </div>
+            <span class="community-heading-icon" aria-hidden="true">♡</span>
+          </div>
+          {% if pedidos_amizade %}
+            <div class="friend-request-list">
+              <h3>Pedidos recebidos</h3>
+              {% for pedido in pedidos_amizade %}
+                <div class="friend-request-row">
+                  <a href="{{ url_for('comunidade', perfil=pedido.usuario_id) }}">{{ pedido.usuario_nome }}</a>
+                  <div>
+                    <form method="post" action="{{ url_for('responder_amizade', amizade_id=pedido.id, acao='aceitar') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="text-action" type="submit">Aceitar</button>
+                    </form>
+                    <form method="post" action="{{ url_for('responder_amizade', amizade_id=pedido.id, acao='recusar') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="text-action danger" type="submit">Recusar</button>
+                    </form>
+                  </div>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+          <div class="friend-list">
+            <h3>Seus amigos <span>{{ amizades|length }}</span></h3>
+            {% if amizades %}
+              {% for amigo in amizades %}
+                <a class="connection-row" href="{{ url_for('comunidade', perfil=amigo.usuario_id) }}">
+                  <span class="connection-avatar">{{ amigo.usuario_nome[0]|upper }}</span>
+                  <span>{{ amigo.usuario_nome }}</span>
+                  <span class="connection-arrow">↗</span>
+                </a>
+              {% endfor %}
+            {% else %}
+              <p class="community-empty">Envie um pedido para começar sua rede.</p>
+            {% endif %}
+          </div>
+        </section>
+
+        <section class="community-card students-card">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">APRENDENDO POR AQUI</p>
+              <h2>Programadores</h2>
+            </div>
+          </div>
+          {% if estudantes %}
+            <div class="student-list">
+              {% for pessoa in estudantes %}
+                <article class="student-row">
+                  <a class="student-identity" href="{{ url_for('comunidade', perfil=pessoa.id) }}">
+                    <span class="connection-avatar">{{ pessoa.nome[0]|upper }}</span>
+                    <span><strong>{{ pessoa.nome }}</strong><small>{{ pessoa.nivel_programacao or 'Estudante' }}</small></span>
+                  </a>
+                  <form method="post" action="{{ url_for('alternar_seguir', outro_usuario_id=pessoa.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <button class="follow-button {{ 'following' if pessoa.seguindo else '' }}" type="submit" aria-label="{{ 'Deixar de seguir' if pessoa.seguindo else 'Seguir' }} {{ pessoa.nome }}">
+                      {{ 'Seguindo' if pessoa.seguindo else 'Seguir' }}
+                    </button>
+                  </form>
+                  <div class="student-friend-action">{{ friendship_controls(pessoa, csrf_token, usuario.id) }}</div>
+                </article>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="community-empty">Novos estudantes aparecerão aqui.</p>
+          {% endif %}
+        </section>
+
+        <section class="community-card groups-card">
+          <div class="community-card-heading">
+            <div>
+              <p class="community-eyebrow">APRENDER EM CONJUNTO</p>
+              <h2>Grupos de estudo</h2>
+            </div>
+            <span class="community-heading-icon" aria-hidden="true">⌘</span>
+          </div>
+          <form class="community-form group-form" method="post" action="{{ url_for('criar_grupo') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <label for="group-name">Criar um grupo</label>
+            <input class="social-field" id="group-name" name="nome" maxlength="80" placeholder="Ex.: Clube de Python" required>
+            <textarea class="social-field social-textarea" name="descricao" rows="2" maxlength="500" placeholder="O que vocês vão estudar?" aria-label="Descrição do grupo" required></textarea>
+            <button class="social-button social-button-muted social-button-wide" type="submit">Criar grupo</button>
+          </form>
+          <div class="group-list">
+            {% if grupos %}
+              {% for grupo in grupos %}
+                <article class="group-row">
+                  <div class="group-row-copy">
+                    <strong>{{ grupo.nome }}</strong>
+                    <p>{{ grupo.descricao }}</p>
+                    <span>{{ grupo.total_membros }} {{ 'membro' if grupo.total_membros == 1 else 'membros' }} · criado por {{ grupo.criador_nome }}</span>
+                  </div>
+                  {% if grupo.participando %}
+                    {% if grupo.criador_id == usuario.id %}
+                      <span class="group-organizer">Organizador</span>
+                    {% else %}
+                      <form method="post" action="{{ url_for('alterar_participacao_grupo', grupo_id=grupo.id, acao='sair') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button class="text-action" type="submit">Sair</button>
+                      </form>
+                    {% endif %}
+                  {% else %}
+                    <form method="post" action="{{ url_for('alterar_participacao_grupo', grupo_id=grupo.id, acao='participar') }}">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                      <button class="text-action" type="submit">Participar</button>
+                    </form>
+                  {% endif %}
+                </article>
+              {% endfor %}
+            {% else %}
+              <p class="community-empty">Crie o primeiro grupo de estudos.</p>
+            {% endif %}
+          </div>
+        </section>
+      </aside>
+      {% endif %}
+    </div>
+    {% endif %}
+  </main>
+</body>
+
+</html>

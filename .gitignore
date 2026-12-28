@@ -1,0 +1,12 @@
+node_modules/
+android/.gradle/
+android/local.properties
+android/**/build/
+ios/Pods/
+ios/build/
+dist/
+.env
+*.db
+*.db.bak
+__pycache__/
+*.pyc

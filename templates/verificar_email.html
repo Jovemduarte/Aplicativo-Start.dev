@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#514078">
+    <title>Start.dev — Confirmar e-mail</title>
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='launch-screen.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+</head>
+
+<body>
+    {% include "_launch_screen.html" %}
+    <script src="{{ url_for('static', filename='launch-screen.js') }}"></script>
+
+    <div class="auth-shell">
+        <aside class="brand-showcase">
+            <div class="brand-logo">
+                <span class="brand-logo-icon"><img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev"></span>
+                <span>Start.dev</span>
+            </div>
+            <div class="showcase-copy">
+                <span class="showcase-tag">
+                    <i class='bx bx-envelope'></i>
+                    Confirmação de e-mail
+                </span>
+                <h2>Mais um passo para começar sua jornada.</h2>
+                <p>Confirme que este endereço de e-mail é seu para criar a conta com segurança.</p>
+            </div>
+        </aside>
+
+        <main class="container">
+            <form method="POST" action="{{ url_for('verificar_email') }}" id="verificarEmailForm">
+                <div class="mobile-brand">
+                    <span class="brand-logo-icon" style="width: 34px; height: 34px;"><img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev"></span>
+                    <span>Start.dev</span>
+                </div>
+
+                <div class="form-header">
+                    <h1>Confirme seu e-mail</h1>
+                    <p class="subtitle">Enviamos um código para <strong>{{ email }}</strong>. Ele é válido por 15 minutos.</p>
+                </div>
+
+                {% if erro %}
+                <div class="mensagem-erro">
+                    <i class='bx bx-error-circle'></i>
+                    <span>{{ erro }}</span>
+                </div>
+                {% endif %}
+
+                {% if dev_codigo %}
+                <div class="mensagem-sucesso" role="status">
+                    <i class='bx bx-info-circle'></i>
+                    <span>Modo local (SMTP não configurado no .env). Seu código é: <strong style="letter-spacing: 2px;">{{ dev_codigo }}</strong></span>
+                </div>
+                {% endif %}
+
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+                <div class="form-group">
+                    <label class="form-label" for="codigo">Código de confirmação</label>
+                    <div class="Input-box">
+                        <input id="codigo" name="codigo" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" placeholder="000000" required autofocus>
+                        <i class="bx bx-key input-icon"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="Login" id="submitBtn">
+                    <span>Confirmar e criar conta</span>
+                    <i class='bx bx-check' style="font-size: 20px;"></i>
+                </button>
+
+                <div class="divider"></div>
+
+                <div class="register-link">
+                    Código expirado? <a href="{{ url_for('cadastro') }}">Voltar ao cadastro</a>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        const verifyBtn = document.getElementById('submitBtn');
+        const defaultVerifyHtml = verifyBtn.innerHTML;
+
+        window.addEventListener('pageshow', () => {
+            verifyBtn.disabled = false;
+            verifyBtn.innerHTML = defaultVerifyHtml;
+        });
+
+        document.getElementById('verificarEmailForm').addEventListener('submit', () => {
+            verifyBtn.disabled = true;
+            verifyBtn.innerHTML = "<i class='bx bx-loader-alt spin-icon' style='font-size: 19px;'></i><span>Verificando...</span>";
+        });
+        window.dispatchEvent(new Event('startdev:ready'));
+    </script>
+</body>
+
+</html>

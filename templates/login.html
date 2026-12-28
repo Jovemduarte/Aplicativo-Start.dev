@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#514078">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Start.dev">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Start.dev — Entrar</title>
+    <link rel="manifest" href="{{ url_for('manifest') }}">
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="{{ url_for('static', filename='launch-screen.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
+</head>
+
+<body>
+    {% include "_launch_screen.html" %}
+    <script src="{{ url_for('static', filename='launch-screen.js') }}"></script>
+
+    <div class="auth-shell">
+        <aside class="brand-showcase">
+            <div class="brand-logo">
+                <span class="brand-logo-icon"><img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev"></span>
+                <span>Start.dev</span>
+            </div>
+
+            <div class="showcase-copy">
+                <span class="showcase-tag">
+                    <i class='bx bx-shield-quarter'></i>
+                    Acesso Protegido
+                </span>
+                <h2>Gerencie sua conta com rapidez e segurança.</h2>
+                <p>Plataforma integrada com autenticação criptografada e registro completo de acessos em tempo real.</p>
+            </div>
+
+            <div class="feature-list">
+                <div class="feature-item">
+                    <span class="feature-icon"><i class='bx bx-lock-alt'></i></span>
+                    <span>Senhas protegidas com criptografia</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon"><i class='bx bx-history'></i></span>
+                    <span>Histórico de logins salvo no banco</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon"><i class='bx bx-devices'></i></span>
+                    <span>Interface responsiva para PC e celular</span>
+                </div>
+            </div>
+        </aside>
+
+        <main class="container">
+            <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+                <div class="mobile-brand">
+                    <span class="brand-logo-icon" style="width: 34px; height: 34px;"><img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev"></span>
+                    <span>Start.dev</span>
+                </div>
+
+                <div class="form-header">
+                    <h1>Bem-vindo de volta</h1>
+                    <p class="subtitle">Entre com seu e-mail e senha para acessar sua conta.</p>
+                </div>
+
+                {% if erro %}
+                <div class="mensagem-erro">
+                    <i class='bx bx-error-circle'></i>
+                    <span>{{ erro }}</span>
+                </div>
+                {% endif %}
+
+                {% if sucesso %}
+                <div class="mensagem-sucesso">
+                    <i class='bx bx-check-circle'></i>
+                    <span>{{ sucesso }}</span>
+                </div>
+                {% endif %}
+
+                <div class="form-group">
+                    <label class="form-label" for="usuario">E-mail</label>
+                    <div class="Input-box">
+                        <input id="usuario" placeholder="seu@email.com" type="email" name="usuario" value="{{ email_digitado or '' }}" autocomplete="email" required>
+                        <i class="bx bx-envelope input-icon"></i>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="label-row">
+                        <label class="form-label" for="senha">Senha</label>
+                        <a href="{{ url_for('recuperar_senha') }}" class="forgot-inline">Esqueceu a senha?</a>
+                    </div>
+                    <div class="Input-box">
+                        <input id="senha" placeholder="Digite sua senha" type="password" name="senha" autocomplete="current-password" required>
+                        <i class="bx bx-lock-alt input-icon"></i>
+                        <button type="button" class="toggle-password" aria-label="Mostrar ou ocultar senha" data-target="senha">
+                            <i class='bx bx-show'></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="remembrer-forgot">
+                    <label>
+                        <input type="checkbox" id="lembrarEmail" name="lembrar">
+                        Manter conectado (7 dias)
+                    </label>
+                </div>
+
+                <button type="submit" class="Login" id="submitBtn">
+                    <span>Entrar na conta</span>
+                    <i class='bx bx-right-arrow-alt' style="font-size: 20px;"></i>
+                </button>
+
+                <div class="divider"></div>
+
+                <div class="register-link">
+                    Não tem uma conta? <a href="{{ url_for('cadastro') }}">Criar conta gratuita</a>
+                </div>
+
+                <div class="trust-footer">
+                    <i class='bx bx-check-shield'></i>
+                    <span>Conexão segura • Start.dev</span>
+                </div>
+
+                <button type="button" class="install-app-btn" data-install-app>
+                    <i class='bx bx-download' style="font-size: 17px;"></i>
+                    <span>Baixar aplicativo no celular</span>
+                </button>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        document.querySelectorAll('.toggle-password').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.target);
+                const icon = btn.querySelector('i');
+                const isPassword = input.type === 'password';
+                input.type = isPassword ? 'text' : 'password';
+                icon.className = isPassword ? 'bx bx-hide' : 'bx bx-show';
+            });
+        });
+
+        const emailInput = document.getElementById('usuario');
+        const rememberCheckbox = document.getElementById('lembrarEmail');
+        const savedEmail = localStorage.getItem('startdev_saved_email');
+
+        if (savedEmail && !emailInput.value) {
+            emailInput.value = savedEmail;
+            rememberCheckbox.checked = true;
+        }
+
+        const submitBtn = document.getElementById('submitBtn');
+        const defaultBtnHtml = submitBtn.innerHTML;
+
+        window.addEventListener('pageshow', () => {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = defaultBtnHtml;
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', () => {
+            if (rememberCheckbox.checked) {
+                localStorage.setItem('startdev_saved_email', emailInput.value.trim());
+            } else {
+                localStorage.removeItem('startdev_saved_email');
+            }
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = "<i class='bx bx-loader-alt spin-icon' style='font-size: 19px;'></i><span>Entrando...</span>";
+        });
+        window.dispatchEvent(new Event('startdev:ready'));
+    </script>
+
+</body>
+
+</html>
