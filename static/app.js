@@ -1862,10 +1862,12 @@ function renderProgress() {
   document.getElementById("gamification-streak").textContent = streak;
 
   const weekday = (today.getDay() + 6) % 7;
+  let weeklyMinutesTotal = 0;
   for (let index = 0; index < 7; index += 1) {
     const date = new Date(today);
     date.setDate(today.getDate() - weekday + index);
     const dayMinutes = progress.weekly[dayKey(date)] || 0;
+    weeklyMinutesTotal += dayMinutes;
     const height = dayMinutes ? Math.min(95, Math.max(12, dayMinutes * 6)) : 0;
     const bar = document.getElementById(`bar-${index}`);
     bar.style.height = `${height}%`;
@@ -1873,6 +1875,12 @@ function renderProgress() {
     bar.setAttribute("aria-label", `${["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][index]}: ${dayMinutes} minutos`);
     bar.title = `${dayMinutes} min`;
   }
+  const homeLessonsEl = document.getElementById("home-progress-lessons");
+  const homeXpEl = document.getElementById("home-progress-xp");
+  const homeMinEl = document.getElementById("home-progress-minutes");
+  if (homeLessonsEl) homeLessonsEl.textContent = `${progress.completed.length} / ${lessons.length}`;
+  if (homeXpEl) homeXpEl.textContent = String(progress.xp);
+  if (homeMinEl) homeMinEl.textContent = String(weeklyMinutesTotal);
   renderMascot();
   renderOverallProgress();
   renderProfileAvatar();
@@ -3013,7 +3021,26 @@ document.querySelector(".welcome-row .eyebrow").innerHTML = `<span class="sun-ic
 const greetingHeadline = document.getElementById("greeting-headline");
 if (greetingHeadline) {
   const firstName = greetingHeadline.dataset.firstName || "Visitante";
-  greetingHeadline.innerHTML = `${greetingInfo.label}, ${escapeHtml(firstName)}! <span class="wave">✳</span><br />Bora aprender algo novo?`;
+  greetingHeadline.innerHTML = `O que vamos aprender<br />hoje, ${escapeHtml(firstName)}?`;
+}
+
+const homeSearchInput = document.getElementById("home-search-input");
+if (homeSearchInput) {
+  const triggerHomeSearch = () => {
+    const query = homeSearchInput.value.trim();
+    if (!query) return;
+    activeLessonQuery = query;
+    const targetInput = document.getElementById("lesson-search-input");
+    if (targetInput) targetInput.value = query;
+    renderLessonList();
+    showPage("trilhas");
+  };
+  homeSearchInput.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      triggerHomeSearch();
+    }
+  });
 }
 
 const headerAvatarBtn = document.getElementById("header-avatar");
@@ -3106,7 +3133,7 @@ function getPreferredTheme() {
   } catch (error) {
     console.error("Não foi possível ler a preferência de tema salva.", error);
   }
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  return "dark";
 }
 
 function applyTheme(theme, persist = false) {
@@ -3784,5 +3811,59 @@ document.getElementById("print-cert-pdf")?.addEventListener("click", () => {
   win.document.write(`<!DOCTYPE html><html><head><title>Certificado Start.dev</title></head><body style="margin:0;display:flex;justify-content:center;align-items:center;min-height:100vh;"><img src="${certCanvas.toDataURL("image/png")}" style="max-width:100%;height:auto;" onload="window.print()" /></body></html>`);
   win.document.close();
 });
+
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let eyeFrame = null;
+  let pointerX = 0;
+  let pointerY = 0;
+
+  const updateByteEyes = () => {
+    eyeFrame = null;
+    document.querySelectorAll(".mascot-visor").forEach((visor) => {
+      const mascotRoot = visor.closest(".duo-mascot");
+      if (mascotRoot && (mascotRoot.classList.contains("byte-happy") || mascotRoot.classList.contains("byte-sad"))) {
+        visor.style.setProperty("--eye-x", "0px");
+        visor.style.setProperty("--eye-y", "0px");
+        return;
+      }
+      const rect = visor.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dx = pointerX - cx;
+      const dy = pointerY - cy;
+      const dist = Math.hypot(dx, dy) || 1;
+      const factor = Math.min(1, dist / 220);
+      const eyeX = ((dx / dist) * 6.5 * factor).toFixed(2);
+      const eyeY = ((dy / dist) * 4.2 * factor).toFixed(2);
+      visor.style.setProperty("--eye-x", `${eyeX}px`);
+      visor.style.setProperty("--eye-y", `${eyeY}px`);
+
+      const head = visor.closest(".mascot-head");
+      if (head) {
+        head.style.setProperty("--head-x", `${((dx / dist) * 2.2 * factor).toFixed(2)}px`);
+        head.style.setProperty("--head-y", `${((dy / dist) * 1.5 * factor).toFixed(2)}px`);
+      }
+    });
+  };
+
+  window.addEventListener("pointermove", (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!eyeFrame) eyeFrame = window.requestAnimationFrame(updateByteEyes);
+  }, { passive: true });
+
+  document.addEventListener("mouseleave", () => {
+    document.querySelectorAll(".mascot-visor").forEach((visor) => {
+      visor.style.setProperty("--eye-x", "0px");
+      visor.style.setProperty("--eye-y", "0px");
+      const head = visor.closest(".mascot-head");
+      if (head) {
+        head.style.setProperty("--head-x", "0px");
+        head.style.setProperty("--head-y", "0px");
+      }
+    });
+  });
+}
 
 window.dispatchEvent(new Event("startdev:ready"));

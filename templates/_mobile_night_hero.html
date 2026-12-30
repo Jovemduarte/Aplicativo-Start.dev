@@ -1,0 +1,92 @@
+<div class="mobile-night-hero" aria-hidden="true">
+    <svg class="mobile-night-svg" viewBox="0 0 390 270" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+            <linearGradient id="nightSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#141038" />
+                <stop offset="55%" stop-color="#291766" />
+                <stop offset="100%" stop-color="#1b1448" />
+            </linearGradient>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95" />
+                <stop offset="32%" stop-color="#e0d7ff" stop-opacity="0.45" />
+                <stop offset="100%" stop-color="#6d4aff" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="mountainBack" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#4c3fe0" />
+                <stop offset="100%" stop-color="#221c6e" />
+            </linearGradient>
+            <linearGradient id="mountainMid" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#2b216b" />
+                <stop offset="100%" stop-color="#0b0d1f" />
+            </linearGradient>
+            <linearGradient id="bottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#000000" stop-opacity="0" />
+                <stop offset="68%" stop-color="#000000" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="1" />
+            </linearGradient>
+            <linearGradient id="pathGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#8b87c9" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+            </linearGradient>
+        </defs>
+
+        <!-- Céu noturno -->
+        <rect width="390" height="270" fill="url(#nightSky)" />
+
+        <!-- Estrelas -->
+        <g fill="#ffffff" opacity="0.8">
+            <circle cx="46" cy="24" r="1.2" />
+            <circle cx="94" cy="36" r="1.5" />
+            <circle cx="132" cy="18" r="1" />
+            <circle cx="164" cy="48" r="1.3" />
+            <circle cx="188" cy="26" r="1.1" />
+            <circle cx="222" cy="58" r="1.4" />
+            <circle cx="248" cy="22" r="1.2" />
+            <circle cx="348" cy="34" r="1.3" />
+            <circle cx="364" cy="72" r="1.1" />
+            <circle cx="26" cy="84" r="1.2" />
+            <circle cx="118" cy="86" r="1.1" />
+            <circle cx="148" cy="108" r="1.4" />
+            <circle cx="242" cy="96" r="1.1" />
+            <circle cx="272" cy="112" r="1.3" />
+            <circle cx="328" cy="94" r="1.2" />
+        </g>
+
+        <!-- Lua com brilho -->
+        <circle cx="298" cy="56" r="46" fill="url(#moonGlow)" />
+        <circle cx="298" cy="56" r="18" fill="#ffffff" />
+
+        <!-- Símbolo </> ciano no topo esquerdo -->
+        <text x="34" y="72" fill="#67e8f9" font-family="Inter, monospace" font-size="30" font-weight="800" letter-spacing="-1">&lt;/&gt;</text>
+
+        <!-- Montanhas ao fundo -->
+        <polygon points="10,220 96,120 185,220" fill="url(#mountainBack)" opacity="0.85" />
+        <polygon points="102,225 198,94 295,225" fill="url(#mountainBack)" />
+        <polygon points="215,225 316,122 395,225" fill="url(#mountainBack)" opacity="0.85" />
+
+        <!-- Montanhas intermediárias -->
+        <polygon points="-10,245 104,148 210,245" fill="url(#mountainMid)" />
+        <polygon points="145,245 248,154 375,245" fill="url(#mountainMid)" />
+
+        <!-- Pinheiros silhueta esquerda -->
+        <g fill="#06121b">
+            <polygon points="0,250 18,124 44,250" />
+            <polygon points="22,255 44,162 72,255" />
+            <polygon points="48,260 66,192 90,260" />
+        </g>
+
+        <!-- Pinheiros silhueta direita -->
+        <g fill="#06121b">
+            <polygon points="348,250 374,116 396,250" />
+            <polygon points="316,255 344,158 372,255" />
+            <polygon points="292,260 314,190 338,260" />
+        </g>
+
+        <!-- Trilha suave central -->
+        <path d="M188,214 C172,226 218,236 196,270 L236,270 C248,242 204,228 206,214 Z" fill="url(#pathGlow)" />
+
+        <!-- Degradê suave para preto puro -->
+        <rect x="0" y="155" width="390" height="115" fill="url(#bottomFade)" />
+    </svg>
+    <span class="mobile-night-kicker">START.DEV</span>
+</div>

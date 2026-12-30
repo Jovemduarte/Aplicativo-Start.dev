@@ -5,16 +5,18 @@ import smtplib
 import secrets
 import ssl
 import sqlite3
+import json
 from datetime import datetime, timedelta, timezone
 from email.message import EmailMessage
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
-import requests 
+from urllib.request import Request, urlopen
 from dotenv import load_dotenv
 from flask import Flask, abort, flash, jsonify, make_response, redirect, render_template, request, send_from_directory, session, url_for
 from werkzeug.exceptions import BadRequest
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from db import get_connection, init_postgres_schema
+from db import get_connection, init_postgres_schema, is_postgres_url
 from supabase_client import (
     check_supabase_connection,
     sync_gamification_to_supabase,
@@ -39,6 +41,11 @@ DB_PATH = os.getenv("DATABASE_PATH", "banco.db")
 def get_db():
     """Abre conexão PostgreSQL (via DATABASE_URL) ou fallback SQLite local."""
     return get_connection(DB_PATH)
+
+
+def should_mirror_to_supabase() -> bool:
+    """Espelha via SDK apenas quando o banco principal não é PostgreSQL direto."""
+    return not app.config.get("TESTING") and not is_postgres_url(os.getenv("DATABASE_URL"))
 
 
 def init_db():
@@ -284,20 +291,29 @@ def password_reset_settings() -> tuple[str, str, int, str, str, str]:
 def send_email_message(message: EmailMessage, settings: tuple[str, int, str, str, str]) -> None:
     smtp_host, smtp_port, smtp_username, smtp_password, _ = settings
     if smtp_host == "api.brevo.com" and smtp_username == "brevo":
-        resposta = requests.post(
+        payload = json.dumps({
+            "sender": {"name": "Start.dev", "email": str(message["From"])},
+            "to": [{"email": str(message["To"])}],
+            "subject": str(message["Subject"]),
+            "textContent": message.get_content(),
+        }).encode("utf-8")
+        req = Request(
             "https://api.brevo.com/v3/smtp/email",
-            headers={"api-key": smtp_password},
-            json={
-                "sender": {"name": "Start.dev", "email": str(message["From"])},
-                "to": [{"email": str(message["To"])}],
-                "subject": str(message["Subject"]),
-                "textContent": message.get_content(),
+            data=payload,
+            headers={
+                "api-key": smtp_password,
+                "Content-Type": "application/json",
+                "Accept": "application/json",
             },
-            timeout=15,
+            method="POST",
         )
-        if not resposta.ok:
-            app.logger.error("Brevo recusou o envio: %s", resposta.text)
-        resposta.raise_for_status()
+        try:
+            with urlopen(req, timeout=15) as resposta:
+                resposta.read()
+        except HTTPError as error:
+            body = error.read().decode("utf-8", errors="replace")
+            app.logger.error("Brevo recusou o envio (%s): %s", error.code, body)
+            raise
         return
 
     context = ssl.create_default_context()
@@ -423,15 +439,21 @@ def create_pending_registration(nome: str, email: str, senha: str) -> tuple[bool
     conn.commit()
     conn.close()
 
-    if smtp_uses_placeholders(settings):
-        app.logger.warning("[DEV] SMTP não configurado no .env. Código de confirmação para %s: %s", email, codigo)
+    using_brevo = settings[0] == "api.brevo.com" and settings[2] == "brevo"
+    dev_show_code = (
+        not using_brevo
+        and not app.config.get("TESTING")
+        and (os.getenv("DEV_SHOW_VERIFICATION_CODE") or "").strip().lower() in {"1", "true", "yes"}
+    )
+    if smtp_uses_placeholders(settings) or dev_show_code:
+        app.logger.warning("[DEV] Modo local ativo. Código de confirmação para %s: %s", email, codigo)
         session["cadastro_pendente_dev_codigo"] = codigo
         return True, "", 202
 
     session.pop("cadastro_pendente_dev_codigo", None)
     try:
         send_registration_code_email(email, codigo, settings)
-    except (OSError, smtplib.SMTPException, requests.RequestException):
+    except (OSError, smtplib.SMTPException, HTTPError, URLError):
         app.logger.exception("Falha ao enviar código de confirmação de cadastro.")
         conn = get_db()
         conn.execute(
@@ -508,7 +530,7 @@ def verify_registration_code(email: str, code: str) -> tuple[bool, str, bool, in
     conn.execute("DELETE FROM cadastros_pendentes WHERE email = ?", (email,))
     conn.commit()
     conn.close()
-    if not app.config.get("TESTING"):
+    if should_mirror_to_supabase():
         sync_user_to_supabase(
             nome=pending["nome"],
             email=email,
@@ -584,7 +606,7 @@ def login():
             session["usuario_nome"] = usuario["nome"]
             session["usuario_email"] = usuario["email"]
 
-            if not app.config.get("TESTING"):
+            if should_mirror_to_supabase():
                 sync_login_to_supabase(usuario["email"], "E-mail e Senha")
 
             if not usuario["nivel_programacao"]:
@@ -877,29 +899,41 @@ def recuperar_senha():
             conn.commit()
         conn.close()
 
+        dev_reset_url = None
         if usuario:
             reset_url = f"{settings[0]}{url_for('recuperar_senha')}?token={token}"
-            try:
-                send_password_reset_email(email, reset_url, settings)
-            except (OSError, smtplib.SMTPException):
-                app.logger.exception("Falha ao enviar e-mail de redefinição de senha.")
-                conn = get_db()
-                conn.execute(
-                    "DELETE FROM redefinicoes_senha WHERE token_hash = ?",
-                    (token_hash,),
-                )
-                conn.commit()
-                conn.close()
-                return render_template(
-                    "recuperar_senha.html",
-                    erro="Não foi possível enviar o e-mail agora. Tente novamente mais tarde.",
-                    email_digitado=email,
-                    csrf_token=csrf_token,
-                ), 503
+            using_brevo = settings[1] == "api.brevo.com" and settings[3] == "brevo"
+            dev_show_code = (
+                not using_brevo
+                and not app.config.get("TESTING")
+                and (os.getenv("DEV_SHOW_VERIFICATION_CODE") or "").strip().lower() in {"1", "true", "yes"}
+            )
+            if smtp_uses_placeholders(settings[1:]) or dev_show_code:
+                app.logger.warning("[DEV] Modo local ativo. Link de redefinição para %s: %s", email, reset_url)
+                dev_reset_url = reset_url
+            else:
+                try:
+                    send_password_reset_email(email, reset_url, settings)
+                except (OSError, smtplib.SMTPException, HTTPError, URLError):
+                    app.logger.exception("Falha ao enviar e-mail de redefinição de senha.")
+                    conn = get_db()
+                    conn.execute(
+                        "DELETE FROM redefinicoes_senha WHERE token_hash = ?",
+                        (token_hash,),
+                    )
+                    conn.commit()
+                    conn.close()
+                    return render_template(
+                        "recuperar_senha.html",
+                        erro="Não foi possível enviar o e-mail agora. Tente novamente mais tarde.",
+                        email_digitado=email,
+                        csrf_token=csrf_token,
+                    ), 503
 
         return render_template(
             "recuperar_senha.html",
             mensagem="Se o e-mail estiver cadastrado, enviaremos um link para redefinir a senha.",
+            dev_reset_url=dev_reset_url,
             csrf_token=csrf_token,
         )
 
@@ -1109,7 +1143,7 @@ def api_gamification():
         )
         conn.commit()
         conn.close()
-        if not app.config.get("TESTING") and session.get("usuario_email"):
+        if should_mirror_to_supabase() and session.get("usuario_email"):
             sync_gamification_to_supabase(
                 session["usuario_email"],
                 xp,
@@ -1176,7 +1210,7 @@ def atualizar_nome():
     conn.commit()
     conn.close()
     session["usuario_nome"] = novo_nome
-    if not app.config.get("TESTING") and session.get("usuario_email"):
+    if should_mirror_to_supabase() and session.get("usuario_email"):
         sync_user_to_supabase(nome=novo_nome, email=session["usuario_email"])
     return redirect(url_for("tela_app", nome_atualizado="1"))
 
@@ -1214,7 +1248,7 @@ def atualizar_detalhes_perfil():
     )
     conn.commit()
     conn.close()
-    if not app.config.get("TESTING") and session.get("usuario_email"):
+    if should_mirror_to_supabase() and session.get("usuario_email"):
         sync_user_to_supabase(
             nome=session.get("usuario_nome") or "",
             email=session["usuario_email"],
@@ -1905,31 +1939,6 @@ def service_worker():
     response.headers["Service-Worker-Allowed"] = "/"
     return response
 
-
-
-def smtp_settings():
-    api_key = (os.getenv("BREVO_API_KEY") or "").strip()
-    sender = (os.getenv("EMAIL_SENDER") or "").strip()
-    if not api_key or not sender:
-        raise RuntimeError("Configure BREVO_API_KEY e EMAIL_SENDER.")
-    return "api.brevo.com", 443, "brevo", api_key, sender
-
-
-def send_email_message(message, settings):
-    resposta = requests.post(
-        "https://api.brevo.com/v3/smtp/email",
-        headers={"api-key": settings[3]},
-        json={
-            "sender": {"name": "Start.dev", "email": str(message["From"])},
-            "to": [{"email": str(message["To"])}],
-            "subject": str(message["Subject"]),
-            "textContent": message.get_content(),
-        },
-        timeout=15,
-    )
-    if not resposta.ok:
-        app.logger.error("Brevo recusou o envio: %s", resposta.text)
-    resposta.raise_for_status()
 
 if __name__ == "__main__":
     debug = (os.getenv("FLASK_DEBUG") or "").strip().lower() in {"1", "true", "yes"}

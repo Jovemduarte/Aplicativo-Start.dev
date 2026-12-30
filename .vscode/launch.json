@@ -1,0 +1,13 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Start.dev (Python 3.15)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/app.py",
+            "python": "C:\\Python315\\python.exe",
+            "console": "integratedTerminal"
+        }
+    ]
+}

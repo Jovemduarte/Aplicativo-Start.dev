@@ -13,7 +13,7 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/apple-touch-icon.png') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}">
     <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}?v=3">
     <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
 </head>
 
@@ -52,6 +52,7 @@
         </aside>
 
         <main class="container">
+            {% include "_mobile_night_hero.html" %}
             <form method="POST" action="{{ url_for('cadastro') }}" id="cadastroForm">
                 <div class="mobile-brand">
                     <span class="brand-logo-icon" style="width: 34px; height: 34px;"><img src="{{ url_for('static', filename='icons/logo.png') }}" alt="Start.dev"></span>

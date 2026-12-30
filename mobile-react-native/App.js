@@ -11,6 +11,25 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+
+const SUPPORTS_LIQUID_GLASS = typeof isLiquidGlassAvailable === 'function' && isLiquidGlassAvailable();
+
+function GlassSurface({ children, style, glassStyle = 'regular', interactive = false, tintColor }) {
+  if (SUPPORTS_LIQUID_GLASS) {
+    return (
+      <GlassView
+        glassEffectStyle={glassStyle}
+        isInteractive={interactive}
+        tintColor={tintColor}
+        style={style}
+      >
+        {children}
+      </GlassView>
+    );
+  }
+  return <View style={style}>{children}</View>;
+}
 
 const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL || '').replace(/\/+$/, '');
 
@@ -128,17 +147,19 @@ export default function App() {
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      <StatusBar barStyle="dark-content" backgroundColor="#f5f2fb" />
+      <StatusBar barStyle="light-content" backgroundColor="#070a18" />
+      <View pointerEvents="none" style={styles.orbTop} />
+      <View pointerEvents="none" style={styles.orbBottom} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
-        <View style={styles.brandRow}>
+        <GlassSurface style={styles.brandRow} glassStyle="regular">
           <View style={styles.brandMark}>
             <Text style={styles.brandMarkText}>{'</>'}</Text>
           </View>
           <Text style={styles.brandName}>Start<Text style={styles.brandDot}>.</Text>dev</Text>
-        </View>
+        </GlassSurface>
 
         <View style={styles.header}>
           <Text style={styles.eyebrow}>
@@ -160,7 +181,7 @@ export default function App() {
           </Text>
         </View>
 
-        <View style={styles.card}>
+        <GlassSurface style={styles.card} glassStyle="regular">
           {errorMessage ? (
             <Text accessibilityRole="alert" style={styles.errorMessage}>{errorMessage}</Text>
           ) : null}
@@ -257,7 +278,7 @@ export default function App() {
               <ActionButton title="Fazer outro cadastro" onPress={startOver} />
             </>
           ) : null}
-        </View>
+        </GlassSurface>
 
         <Text style={styles.footer}>Start.dev · Aprenda um pouquinho todo dia</Text>
       </ScrollView>
@@ -271,7 +292,7 @@ function FormField({ label, ...inputProps }) {
       <Text style={styles.label}>{label}</Text>
       <TextInput
         {...inputProps}
-        placeholderTextColor="#a19aac"
+        placeholderTextColor="#7f88a8"
         style={styles.input}
         autoCorrect={false}
       />
@@ -286,16 +307,23 @@ function ActionButton({ title, loading = false, onPress }) {
       disabled={loading}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.primaryButton,
+        styles.primaryButtonWrap,
         pressed && !loading ? styles.primaryButtonPressed : null,
         loading ? styles.primaryButtonDisabled : null,
       ]}
     >
-      {loading ? (
-        <ActivityIndicator color="#ffffff" />
-      ) : (
-        <Text style={styles.primaryButtonText}>{title}</Text>
-      )}
+      <GlassSurface
+        style={styles.primaryButton}
+        glassStyle="regular"
+        interactive
+        tintColor="rgba(81, 64, 120, 0.78)"
+      >
+        {loading ? (
+          <ActivityIndicator color="#ffffff" />
+        ) : (
+          <Text style={styles.primaryButtonText}>{title}</Text>
+        )}
+      </GlassSurface>
     </Pressable>
   );
 }
@@ -303,7 +331,25 @@ function ActionButton({ title, loading = false, onPress }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#f5f2fb',
+    backgroundColor: '#070a18',
+  },
+  orbTop: {
+    position: 'absolute',
+    top: -70,
+    left: -60,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: 'rgba(124, 58, 237, 0.34)',
+  },
+  orbBottom: {
+    position: 'absolute',
+    bottom: -80,
+    right: -60,
+    width: 240,
+    height: 240,
+    borderRadius: 120,
+    backgroundColor: 'rgba(56, 189, 248, 0.24)',
   },
   scrollContent: {
     flexGrow: 1,
@@ -316,71 +362,78 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'center',
-    marginBottom: 34,
+    marginBottom: 28,
+    paddingVertical: 10,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.22)',
+    backgroundColor: 'rgba(22, 27, 56, 0.62)',
     gap: 10,
   },
   brandMark: {
-    width: 42,
-    height: 42,
+    width: 38,
+    height: 38,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 14,
-    backgroundColor: '#514078',
+    borderRadius: 12,
+    backgroundColor: '#7c3aed',
   },
   brandMarkText: {
     color: '#ffffff',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
   brandName: {
-    color: '#30283d',
-    fontSize: 25,
+    color: '#f8fafc',
+    fontSize: 23,
     fontWeight: '800',
-    letterSpacing: -1,
+    letterSpacing: -0.8,
   },
   brandDot: {
-    color: '#8bbf4c',
+    color: '#38bdf8',
   },
   header: {
     marginBottom: 22,
   },
   eyebrow: {
     marginBottom: 9,
-    color: '#776495',
+    color: '#a78bfa',
     fontSize: 11,
     fontWeight: '800',
-    letterSpacing: 1.3,
+    letterSpacing: 1.4,
   },
   title: {
-    color: '#292536',
+    color: '#f8fafc',
     fontSize: 29,
     fontWeight: '800',
     letterSpacing: -0.5,
   },
   subtitle: {
     marginTop: 9,
-    color: '#777181',
+    color: '#94a3b8',
     fontSize: 15,
     lineHeight: 22,
   },
   card: {
-    padding: 21,
+    padding: 22,
     borderWidth: 1,
-    borderColor: '#e8e2f0',
-    borderRadius: 20,
-    backgroundColor: '#fffefa',
-    shadowColor: '#30283d',
-    shadowOffset: { width: 0, height: 9 },
-    shadowOpacity: 0.07,
-    shadowRadius: 18,
-    elevation: 3,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    borderRadius: 24,
+    backgroundColor: 'rgba(17, 22, 46, 0.68)',
+    overflow: 'hidden',
+    shadowColor: '#7c3aed',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.24,
+    shadowRadius: 22,
+    elevation: 5,
   },
   field: {
     marginBottom: 16,
   },
   label: {
     marginBottom: 7,
-    color: '#494255',
+    color: '#cbd5e1',
     fontSize: 13,
     fontWeight: '700',
   },
@@ -388,25 +441,31 @@ const styles = StyleSheet.create({
     minHeight: 50,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#e4dfeb',
-    borderRadius: 11,
-    backgroundColor: '#ffffff',
-    color: '#292536',
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    borderRadius: 13,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
+    color: '#f8fafc',
     fontSize: 15,
+  },
+  primaryButtonWrap: {
+    marginTop: 6,
+    borderRadius: 14,
+    overflow: 'hidden',
   },
   primaryButton: {
     minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 5,
-    borderRadius: 12,
-    backgroundColor: '#514078',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.32)',
+    backgroundColor: 'rgba(124, 58, 237, 0.88)',
   },
   primaryButtonPressed: {
-    backgroundColor: '#40315f',
+    opacity: 0.88,
   },
   primaryButtonDisabled: {
-    opacity: 0.7,
+    opacity: 0.65,
   },
   primaryButtonText: {
     color: '#ffffff',
@@ -417,33 +476,39 @@ const styles = StyleSheet.create({
     minHeight: 46,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: 8,
+    marginTop: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(167, 139, 250, 0.3)',
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
   },
   secondaryButtonText: {
-    color: '#655187',
+    color: '#c4b5fd',
     fontSize: 14,
     fontWeight: '700',
   },
   textButton: {
     alignItems: 'center',
-    paddingVertical: 9,
+    paddingVertical: 10,
   },
   textButtonText: {
-    color: '#777181',
+    color: '#94a3b8',
     fontSize: 13,
   },
   errorMessage: {
     marginBottom: 16,
     padding: 12,
-    borderRadius: 10,
-    backgroundColor: '#fff0ed',
-    color: '#a33f31',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(248, 113, 113, 0.4)',
+    backgroundColor: 'rgba(239, 68, 68, 0.16)',
+    color: '#fca5a5',
     fontSize: 13,
     lineHeight: 19,
   },
   notice: {
     marginBottom: 15,
-    color: '#597b3d',
+    color: '#86efac',
     fontSize: 13,
     lineHeight: 19,
   },
@@ -455,23 +520,25 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     marginBottom: 15,
     borderRadius: 28,
-    backgroundColor: '#eaf4df',
+    backgroundColor: 'rgba(34, 197, 94, 0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(74, 222, 128, 0.4)',
   },
   successBadgeText: {
-    color: '#52773a',
+    color: '#4ade80',
     fontSize: 30,
     fontWeight: '800',
   },
   successText: {
     marginBottom: 18,
-    color: '#625d6b',
+    color: '#cbd5e1',
     fontSize: 15,
     lineHeight: 22,
     textAlign: 'center',
   },
   footer: {
     marginTop: 25,
-    color: '#9993a4',
+    color: '#64748b',
     fontSize: 12,
     textAlign: 'center',
   },

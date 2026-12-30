@@ -1,14 +1,16 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --glass-bg: rgba(15, 23, 42, 0.72);
-    --panel-bg: rgba(15, 23, 42, 0.56);
-    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-bg: rgba(13, 16, 36, 0.56);
+    --panel-bg: rgba(14, 18, 40, 0.48);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-highlight: rgba(255, 255, 255, 0.34);
     --input-bg: rgba(255, 255, 255, 0.06);
-    --input-border: rgba(255, 255, 255, 0.15);
-    --input-focus: #818cf8;
-    --accent: #6366f1;
-    --accent-hover: #4f46e5;
+    --input-border: rgba(255, 255, 255, 0.16);
+    --input-focus: #a78bfa;
+    --accent: #7c3aed;
+    --accent-cyan: #38bdf8;
+    --accent-hover: #6d28d9;
     --text-primary: #f8fafc;
     --text-secondary: #cbd5e1;
     --text-muted: #94a3b8;
@@ -22,20 +24,55 @@
 }
 
 body {
+    position: relative;
     display: flex;
     justify-content: center;
     align-items: center;
     min-height: 100vh;
     padding: 24px;
+    overflow-x: hidden;
     background:
-        radial-gradient(circle at top right, rgba(99, 102, 241, 0.22), transparent 45%),
-        linear-gradient(135deg, rgba(9, 13, 28, 0.72), rgba(15, 23, 42, 0.78)),
-        url('foto.png/Gemini_Generated_Image_sw9wdsw9wdsw9wds.jpg');
-    background-size: cover;
-    background-position: center;
+        radial-gradient(circle at 12% 18%, rgba(124, 58, 237, 0.34), transparent 42%),
+        radial-gradient(circle at 86% 14%, rgba(56, 189, 248, 0.24), transparent 40%),
+        radial-gradient(circle at 75% 88%, rgba(168, 85, 247, 0.26), transparent 44%),
+        linear-gradient(145deg, #060816 0%, #0d1026 48%, #120f2c 100%);
     background-attachment: fixed;
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+}
+
+body::before,
+body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.55;
+    animation: neonFloat 12s ease-in-out infinite alternate;
+}
+
+body::before {
+    width: 340px;
+    height: 340px;
+    top: -80px;
+    left: -60px;
+    background: radial-gradient(circle, rgba(139, 92, 246, 0.65), transparent 70%);
+}
+
+body::after {
+    width: 320px;
+    height: 320px;
+    right: -70px;
+    bottom: -90px;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.55), transparent 70%);
+    animation-delay: -5s;
+}
+
+@keyframes neonFloat {
+    from { transform: translate(0, 0) scale(1); }
+    to { transform: translate(22px, -18px) scale(1.08); }
 }
 
 @keyframes fadeInUp {
@@ -50,21 +87,24 @@ body {
     }
 }
 
-/* Layout Split Profissional (Desktop) */
+/* Layout Split Liquid Glass Neon (Desktop) */
 .auth-shell {
+    position: relative;
+    z-index: 1;
     width: 100%;
-    max-width: 960px;
+    max-width: 980px;
     display: grid;
     grid-template-columns: 1.05fr 1fr;
     background: var(--panel-bg);
-    backdrop-filter: blur(22px) saturate(145%);
-    -webkit-backdrop-filter: blur(22px) saturate(145%);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
     border: 1px solid var(--glass-border);
-    border-radius: 24px;
+    border-radius: 28px;
     overflow: hidden;
     box-shadow:
-        0 30px 60px -15px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 ddwdrgb(89, 0, 255);
+        0 32px 70px -18px rgba(0, 0, 0, 0.72),
+        0 0 42px rgba(124, 58, 237, 0.16),
+        inset 0 1px 0 var(--glass-highlight);
     animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -74,9 +114,10 @@ body {
     flex-direction: column;
     justify-content: space-between;
     background:
-        radial-gradient(circle at 20% 20%, rgba(99, 102, 241, 0.28), transparent 55%),
-        rgba(15, 23, 42, 0.35);
-    border-right: 1px solid rgba(255, 255, 255, 0.1);
+        radial-gradient(circle at 18% 18%, rgba(139, 92, 246, 0.32), transparent 55%),
+        radial-gradient(circle at 85% 85%, rgba(56, 189, 248, 0.16), transparent 50%),
+        rgba(12, 15, 34, 0.42);
+    border-right: 1px solid rgba(255, 255, 255, 0.12);
 }
 
 .brand-logo {
@@ -700,5 +741,287 @@ body {
 
     .dashboard-top {
         flex-direction: column;
+    }
+}
+
+/* Efeito Liquid Glass / Neon Futurista (Desktop + Mobile) */
+.container,
+.dashboard-container,
+.brand-showcase,
+.Input-box input {
+    backdrop-filter: blur(24px) saturate(185%);
+    -webkit-backdrop-filter: blur(24px) saturate(185%);
+}
+
+.container {
+    background: linear-gradient(160deg, rgba(19, 23, 50, 0.68), rgba(11, 14, 32, 0.78));
+}
+
+.dashboard-container {
+    position: relative;
+    z-index: 1;
+    border-radius: 26px;
+    border: 1px solid var(--glass-border);
+    background: rgba(14, 18, 40, 0.62);
+    box-shadow:
+        0 28px 64px rgba(0, 0, 0, 0.6),
+        inset 0 1px 0 var(--glass-highlight);
+}
+
+.feature-item {
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+}
+
+.Input-box input {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.Input-box input:focus {
+    background: rgba(255, 255, 255, 0.09);
+    border-color: #a78bfa;
+    box-shadow:
+        0 0 0 3px rgba(139, 92, 246, 0.26),
+        0 0 18px rgba(56, 189, 248, 0.14);
+}
+
+.Login,
+.install-app-btn,
+.community-shortcut {
+    border-radius: 14px;
+    backdrop-filter: blur(16px) saturate(185%);
+    -webkit-backdrop-filter: blur(16px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        0 12px 28px rgba(124, 58, 237, 0.34);
+    transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.Login {
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.9), rgba(56, 189, 248, 0.78));
+}
+
+.Login:hover {
+    transform: translateY(-1px);
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.96), rgba(56, 189, 248, 0.88));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        0 16px 34px rgba(124, 58, 237, 0.46);
+}
+
+.install-app-btn {
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.install-app-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+/* Mobile Glass Pill Header */
+.mobile-brand {
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    width: fit-content;
+    margin: 0 auto 20px;
+}
+
+.mobile-night-hero {
+    display: none;
+}
+
+@media (max-width: 880px) {
+    .auth-shell {
+        max-width: 440px;
+        border-radius: 26px;
+    }
+}
+
+/* Versão Celular — Céu Estrelado, Montanhas e Fundo Preto com Botões Pílula */
+@media (max-width: 640px) {
+    body {
+        padding: 0;
+        background: #000000;
+        align-items: stretch;
+    }
+
+    body::before,
+    body::after {
+        display: none;
+    }
+
+    .auth-shell {
+        max-width: 100%;
+        min-height: 100vh;
+        min-height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        background: #000000;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .container {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: 0 0 max(24px, env(safe-area-inset-bottom));
+        background: #000000;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+
+    .mobile-brand {
+        display: none !important;
+    }
+
+    .mobile-night-hero {
+        position: relative;
+        display: block;
+        width: 100%;
+        height: 238px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+
+    .mobile-night-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+    }
+
+    .mobile-night-kicker {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 10px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        color: #c4b5fd;
+    }
+
+    .container form {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 2px 24px 12px;
+    }
+
+    .form-header {
+        text-align: center;
+        margin-bottom: 22px;
+    }
+
+    .form-header h1 {
+        font-size: 26px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: #ffffff;
+    }
+
+    .form-header .subtitle {
+        display: none;
+    }
+
+    .form-label {
+        display: none;
+    }
+
+    .label-row {
+        justify-content: flex-end;
+        margin-bottom: 0;
+    }
+
+    .form-group {
+        margin-bottom: 14px;
+    }
+
+    .Input-box input {
+        height: 54px;
+        border-radius: 14px;
+        background: #141418;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        font-size: 15px;
+        box-shadow: none;
+    }
+
+    .Input-box input::placeholder {
+        color: #7c7d8a;
+    }
+
+    .Input-box input:focus {
+        background: #181822;
+        border-color: #8b5cf6;
+        box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.22);
+    }
+
+    .forgot-inline {
+        margin-bottom: 6px;
+        color: #8b7cf6;
+        font-size: 12.5px;
+        font-weight: 600;
+    }
+
+    .remembrer-forgot {
+        margin: 2px 0 18px;
+    }
+
+    .Login {
+        height: 54px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #6d28d9 0%, #8b5cf6 60%, #9f67ff 100%);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        font-size: 15px;
+        font-weight: 700;
+        box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.35),
+            0 10px 26px rgba(124, 58, 237, 0.42);
+    }
+
+    .install-app-btn {
+        height: 54px;
+        margin-top: 12px;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(28, 28, 36, 0.9), rgba(10, 10, 14, 0.96));
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        color: #ffffff;
+        font-size: 14.5px;
+        font-weight: 700;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .divider,
+    .trust-footer {
+        display: none;
+    }
+
+    .register-link {
+        margin-top: auto;
+        padding-top: 26px;
+        font-size: 13.5px;
+        color: #8c8d99;
+    }
+
+    .register-link a {
+        color: #8b7cf6;
+        font-weight: 700;
     }
 }

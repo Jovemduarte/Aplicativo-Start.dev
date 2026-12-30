@@ -13,6 +13,7 @@ from werkzeug.security import check_password_hash
 REPOSITORY = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMPORT_DATABASE = tempfile.TemporaryDirectory()
 ORIGINAL_DIRECTORY = os.getcwd()
+os.environ["DATABASE_URL"] = "sqlite://test"
 sys.path.insert(0, REPOSITORY)
 os.chdir(IMPORT_DATABASE.name)
 import app as application

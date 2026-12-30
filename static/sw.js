@@ -1,4 +1,4 @@
-const CACHE_NAME = "startdev-app-v28";
+const CACHE_NAME = "startdev-app-v35";
 const STATIC_ASSETS = [
   "/static/styles.css",
   "/static/style.css",

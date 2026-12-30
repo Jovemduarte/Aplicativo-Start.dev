@@ -19,21 +19,33 @@ def _env(name: str) -> str:
     return (os.getenv(name) or "").strip()
 
 
+def _publishable_key() -> str:
+    return _env("SUPABASE_PUBLISHABLE_KEY") or _env("SUPABASE_KEY")
+
+
+def _secret_key() -> str:
+    key = _env("SUPABASE_SECRET_KEY")
+    if key:
+        return key
+    fallback = _env("SUPABASE_KEY")
+    return fallback if fallback.startswith("sb_secret_") else ""
+
+
 def is_supabase_configured() -> bool:
-    return bool(_env("SUPABASE_URL") and _env("SUPABASE_PUBLISHABLE_KEY"))
+    return bool(_env("SUPABASE_URL") and _publishable_key())
 
 
 def is_supabase_admin_configured() -> bool:
-    return bool(_env("SUPABASE_URL") and _env("SUPABASE_SECRET_KEY"))
+    return bool(_env("SUPABASE_URL") and _secret_key())
 
 
 @lru_cache(maxsize=1)
 def get_supabase_client():
     """Retorna cliente público (publishable key), sujeito às políticas RLS."""
     url = _env("SUPABASE_URL")
-    key = _env("SUPABASE_PUBLISHABLE_KEY")
+    key = _publishable_key()
     if not url or not key:
-        raise RuntimeError("Configure SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY no arquivo .env.")
+        raise RuntimeError("Configure SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY (ou SUPABASE_KEY) no arquivo .env.")
     from supabase import create_client
 
     return create_client(url, key)
@@ -43,40 +55,77 @@ def get_supabase_client():
 def get_supabase_admin():
     """Retorna cliente server-side (secret key) para operações administrativas no banco."""
     url = _env("SUPABASE_URL")
-    key = _env("SUPABASE_SECRET_KEY")
+    key = _secret_key()
     if not url or not key:
-        raise RuntimeError("Configure SUPABASE_URL e SUPABASE_SECRET_KEY no arquivo .env.")
+        raise RuntimeError("Configure SUPABASE_URL e SUPABASE_SECRET_KEY (ou SUPABASE_KEY) no arquivo .env.")
     from supabase import create_client
 
     return create_client(url, key)
 
 
 def check_supabase_connection() -> dict:
-    """Testa a conectividade com o projeto Supabase sem expor chaves."""
+    """Testa a conectividade unificada com o Supabase (SDK + PostgreSQL) sem expor chaves."""
+    from db import get_connection, is_postgres_url
+
     url = _env("SUPABASE_URL")
+    db_url = _env("DATABASE_URL")
     configured = is_supabase_configured()
     admin_configured = is_supabase_admin_configured()
+    pg_configured = is_postgres_url(db_url)
+    pg_connected = False
+    pg_error = ""
+
+    if pg_configured:
+        try:
+            conn = get_connection("banco.db", db_url)
+            conn.execute("SELECT 1").fetchone()
+            conn.close()
+            pg_connected = True
+        except Exception as error:
+            pg_error = str(error)
+            logger.warning("Falha ao verificar PostgreSQL do Supabase: %s", error)
+
     if not configured:
-        return {"configured": False, "admin_configured": False, "connected": False, "url": ""}
+        result = {
+            "configured": False,
+            "admin_configured": False,
+            "connected": False,
+            "url": "",
+            "database_engine": "postgresql" if pg_configured else "sqlite",
+            "postgres_connected": pg_connected,
+        }
+        if pg_error:
+            result["postgres_error"] = pg_error
+        return result
 
     try:
         client = get_supabase_admin() if admin_configured else get_supabase_client()
         client.table("usuarios").select("id").limit(1).execute()
-        return {
+        result = {
             "configured": True,
             "admin_configured": admin_configured,
             "connected": True,
             "url": url,
+            "database_engine": "postgresql" if pg_configured else "sqlite",
+            "postgres_connected": pg_connected,
         }
+        if pg_error:
+            result["postgres_error"] = pg_error
+        return result
     except Exception as error:
         logger.warning("Falha ao verificar conexão com Supabase: %s", error)
-        return {
+        result = {
             "configured": True,
             "admin_configured": admin_configured,
             "connected": False,
             "url": url,
+            "database_engine": "postgresql" if pg_configured else "sqlite",
+            "postgres_connected": pg_connected,
             "error": str(error),
         }
+        if pg_error:
+            result["postgres_error"] = pg_error
+        return result
 
 
 def sync_user_to_supabase(

@@ -24,8 +24,8 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='launch-screen.css') }}">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=25">
-  <link rel="stylesheet" href="{{ url_for('static', filename='study-tools.css') }}?v=2">
-  <script src="{{ url_for('static', filename='app.js') }}?v=27" type="module"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='study-tools.css') }}?v=7">
+  <script src="{{ url_for('static', filename='app.js') }}?v=29" type="module"></script>
   <script src="{{ url_for('static', filename='pwa.js') }}" defer></script>
 
 
@@ -126,6 +126,13 @@
           <span class="brand-name">Start<span>.</span>dev</span>
 
         </div>
+        <div class="topbar-search-wrap">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          <input type="search" id="home-search-input" class="topbar-search-input" placeholder="Buscar lições e trilhas" autocomplete="off" aria-label="Buscar lições e trilhas" />
+        </div>
         <div class="topbar-spacer"></div>
         <div class="notif-wrap">
           <button class="notif-toggle" id="notif-toggle" type="button" aria-label="Notificações" aria-expanded="false"
@@ -157,41 +164,38 @@
       </header>
 
       <section class="page-section active" id="page-inicio">
-        <div class="welcome-hero-card">
-          <div class="welcome-row">
-            <div class="welcome-identity">
-              <div class="welcome-user-strip">
-                <button class="header-avatar-btn sync-avatar" id="header-avatar" type="button"
-                  data-initial="{{ inicial | default('A') }}" title="Alterar foto ou avatar"
-                  aria-label="Alterar foto ou avatar">{{ inicial | default('A') }}</button>
-                <div class="welcome-meta-copy">
-                  <p class="eyebrow"><span class="sun-icon">☀</span> TERÇA-FEIRA, 1 DE DEZEMBRO</p>
-                  <div class="welcome-badges">
-                    <span class="welcome-level-pill">{{ nivel_programacao | default('Aprendiz') }}</span>
-                  </div>
-                </div>
-              </div>
-              <h1 id="greeting-headline" data-first-name="{{ primeiro_nome | default('Alex') }}">Oi, {{
-                primeiro_nome
-                | default('Alex') }}! <span class="wave">✳</span><br />Bora aprender algo novo?</h1>
-              <p class="welcome-subtitle">Dez minutinhos hoje. Um passo gigante amanhã.</p>
-            </div>
-            <div class="hero-mascot" id="home-mascot"></div>
-          </div>
-          <div class="overall-progress-bar-wrap">
-            <div class="overall-progress-meta">
-              <span>Progresso geral na plataforma</span>
-              <span><strong id="overall-progress-count">0 de 0 lições</strong> · <span
-                  id="overall-progress-pct">0%</span></span>
-            </div>
-            <div class="overall-progress-track">
-              <span id="overall-progress-fill"></span>
-            </div>
-          </div>
-        </div>
-
         <div class="dashboard-grid">
           <div class="primary-column">
+            <div class="welcome-hero-card">
+              <div class="welcome-row">
+                <div class="welcome-identity">
+                  <div class="welcome-user-strip">
+                    <button class="header-avatar-btn sync-avatar" id="header-avatar" type="button"
+                      data-initial="{{ inicial | default('A') }}" title="Alterar foto ou avatar"
+                      aria-label="Alterar foto ou avatar">{{ inicial | default('A') }}</button>
+                    <div class="welcome-meta-copy">
+                      <p class="eyebrow"><span class="sun-icon">☀</span> TERÇA-FEIRA, 1 DE DEZEMBRO</p>
+                      <div class="welcome-badges">
+                        <span class="welcome-level-pill">{{ nivel_programacao | default('Aprendiz') }}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <h1 id="greeting-headline" data-first-name="{{ primeiro_nome | default('Alex') }}" data-user-name="{{ nome | default('Alex') }}">O que vamos aprender<br />hoje, {{ primeiro_nome | default('Alex') }}?</h1>
+                  <p class="welcome-subtitle">Dez minutinhos hoje. Um passo gigante amanhã.</p>
+                </div>
+              </div>
+              <div class="overall-progress-bar-wrap">
+                <div class="overall-progress-meta">
+                  <span>Progresso geral na plataforma</span>
+                  <span><strong id="overall-progress-count">0 de 0 lições</strong> · <span
+                      id="overall-progress-pct">0%</span></span>
+                </div>
+                <div class="overall-progress-track">
+                  <span id="overall-progress-fill"></span>
+                </div>
+              </div>
+            </div>
+
             <section class="continue-card">
               <div class="continue-copy">
                 <div class="continue-label"><span class="pulse-dot"></span> SUA PRÓXIMA AVENTURA</div>
@@ -215,7 +219,7 @@
                       <circle cx="10" cy="10" r="7.5" />
                       <path d="M10 5.8V10l2.8 1.8" />
                     </svg> 5 min</span>
-                  <button class="button button-dark" data-lesson="python-2">Continuar aprendendo <span>↗</span></button>
+                  <button class="button button-dark" data-lesson="python-2">Continuar <span>↗</span></button>
                 </div>
               </div>
               <div class="continue-art" aria-hidden="true">
@@ -228,6 +232,21 @@
                 <span class="art-dot"></span>
               </div>
             </section>
+
+            <div class="home-quick-actions" aria-label="Atalhos rápidos">
+              <button type="button" class="quick-action-pill" data-page="editor">
+                <span aria-hidden="true">&lt;/&gt;</span>
+                <span>Abrir editor</span>
+              </button>
+              <button type="button" class="quick-action-pill" data-page="guia">
+                <span aria-hidden="true">📄</span>
+                <span>Minhas notas</span>
+              </button>
+              <a class="quick-action-pill" href="{{ url_for('comunidade') }}">
+                <span aria-hidden="true">👥</span>
+                <span>Tirar dúvida</span>
+              </a>
+            </div>
 
             <section class="section-block tracks-section" id="tracks">
               <div class="section-heading">
@@ -250,14 +269,32 @@
           </div>
 
           <aside class="right-column">
+            <section class="right-byte-showcase">
+              <div class="hero-mascot" id="home-mascot"></div>
+            </section>
+
             <section class="week-card">
               <div class="week-heading">
                 <div>
                   <p class="eyebrow">SEU RITMO</p>
-                  <h3>Essa semana</h3>
+                  <h3>Seu progresso</h3>
                 </div><button class="icon-button" aria-label="Informações sobre seu ritmo">···</button>
               </div>
-              <div class="week-summary"><strong id="minutes-count">0</strong><span>minutos<br />de aprendizado</span>
+              <div class="progress-summary-rows">
+                <div class="progress-summary-row">
+                  <span>Lições concluídas</span>
+                  <strong id="home-progress-lessons">0 / 0</strong>
+                </div>
+                <div class="progress-summary-row">
+                  <span>XP</span>
+                  <strong id="home-progress-xp">0</strong>
+                </div>
+                <div class="progress-summary-row">
+                  <span>Minutos na semana</span>
+                  <strong id="home-progress-minutes">0</strong>
+                </div>
+              </div>
+              <div class="week-summary" style="display:none;"><strong id="minutes-count">0</strong><span>minutos<br />de aprendizado</span>
                 <div class="week-badge">✦ no seu ritmo</div>
               </div>
               <div class="week-chart" aria-label="Atividade semanal">
