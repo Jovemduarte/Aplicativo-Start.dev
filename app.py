@@ -257,6 +257,20 @@ def valid_csrf_token() -> bool:
 
 
 def smtp_settings() -> tuple[str, int, str, str, str]:
+    script_url = (os.getenv("GOOGLE_SCRIPT_URL") or "").strip()
+    script_key = (os.getenv("GOOGLE_SCRIPT_KEY") or "").strip()
+    if script_url and script_key:
+        parsed_script = urlparse(script_url)
+        if parsed_script.scheme != "https" or not parsed_script.netloc:
+            raise RuntimeError("GOOGLE_SCRIPT_URL precisa ser uma URL HTTPS válida.")
+        script_sender = (
+            os.getenv("EMAIL_SENDER")
+            or os.getenv("SMTP_SENDER")
+            or os.getenv("SMTP_USER")
+            or "noreply@startdev.local"
+        ).strip()
+        return script_url, 443, "google_script", script_key, script_sender
+
     api_key = (os.getenv("BREVO_API_KEY") or "").strip()
     brevo_sender = (os.getenv("EMAIL_SENDER") or os.getenv("SMTP_SENDER") or "").strip()
     if api_key and brevo_sender:
@@ -275,7 +289,7 @@ def smtp_settings() -> tuple[str, int, str, str, str]:
         return smtp_host, smtp_port, smtp_username, smtp_password, smtp_sender
 
     raise RuntimeError(
-        "Configure BREVO_API_KEY e EMAIL_SENDER, ou SMTP_HOST, SMTP_PORT, SMTP_USER e SMTP_PASSWORD."
+        "Configure GOOGLE_SCRIPT_URL e GOOGLE_SCRIPT_KEY, BREVO_API_KEY e EMAIL_SENDER, ou SMTP_HOST, SMTP_PORT, SMTP_USER e SMTP_PASSWORD."
     )
 
 
@@ -290,6 +304,31 @@ def password_reset_settings() -> tuple[str, str, int, str, str, str]:
 
 def send_email_message(message: EmailMessage, settings: tuple[str, int, str, str, str]) -> None:
     smtp_host, smtp_port, smtp_username, smtp_password, _ = settings
+    if smtp_username == "google_script":
+        payload = json.dumps({
+            "chave": smtp_password,
+            "para": str(message["To"]),
+            "assunto": str(message["Subject"]),
+            "texto": message.get_content(),
+        }).encode("utf-8")
+        req = Request(
+            smtp_host,
+            data=payload,
+            headers={"Content-Type": "application/json", "Accept": "text/plain"},
+            method="POST",
+        )
+        try:
+            with urlopen(req, timeout=20) as resposta:
+                body = resposta.read().decode("utf-8", errors="replace").strip()
+        except HTTPError as error:
+            body = error.read().decode("utf-8", errors="replace")
+            app.logger.error("Google Apps Script recusou o envio (%s): %s", error.code, body)
+            raise
+        if body.lower() != "ok":
+            app.logger.error("Google Apps Script retornou resposta inesperada: %s", body)
+            raise OSError(f"Google Apps Script recusou o envio: {body}")
+        return
+
     if smtp_host == "api.brevo.com" and smtp_username == "brevo":
         payload = json.dumps({
             "sender": {"name": "Start.dev", "email": str(message["From"])},
@@ -439,9 +478,9 @@ def create_pending_registration(nome: str, email: str, senha: str) -> tuple[bool
     conn.commit()
     conn.close()
 
-    using_brevo = settings[0] == "api.brevo.com" and settings[2] == "brevo"
+    using_http_provider = settings[2] in {"brevo", "google_script"}
     dev_show_code = (
-        not using_brevo
+        not using_http_provider
         and not app.config.get("TESTING")
         and (os.getenv("DEV_SHOW_VERIFICATION_CODE") or "").strip().lower() in {"1", "true", "yes"}
     )
@@ -902,9 +941,9 @@ def recuperar_senha():
         dev_reset_url = None
         if usuario:
             reset_url = f"{settings[0]}{url_for('recuperar_senha')}?token={token}"
-            using_brevo = settings[1] == "api.brevo.com" and settings[3] == "brevo"
+            using_http_provider = settings[3] in {"brevo", "google_script"}
             dev_show_code = (
-                not using_brevo
+                not using_http_provider
                 and not app.config.get("TESTING")
                 and (os.getenv("DEV_SHOW_VERIFICATION_CODE") or "").strip().lower() in {"1", "true", "yes"}
             )
